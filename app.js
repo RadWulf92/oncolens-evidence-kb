@@ -1,0 +1,385 @@
+const state = {
+  cancer: "All",
+  line: "All",
+  evidence: "All",
+  subtype: "All",
+  search: "",
+  view: "cards",
+  compare: new Set()
+};
+
+const cancerFilters = document.querySelector("#cancerFilters");
+const lineFilters = document.querySelector("#lineFilters");
+const evidenceFilters = document.querySelector("#evidenceFilters");
+const subtypeSelect = document.querySelector("#subtypeSelect");
+const searchInput = document.querySelector("#searchInput");
+const clearFilters = document.querySelector("#clearFilters");
+const cardsView = document.querySelector("#cardsView");
+const tableView = document.querySelector("#tableView");
+const coverageView = document.querySelector("#coverageView");
+const evidenceTable = document.querySelector("#evidenceTable");
+const coverageMap = document.querySelector("#coverageMap");
+const referenceList = document.querySelector("#referenceList");
+const compareTray = document.querySelector("#compareTray");
+const compareCount = document.querySelector("#compareCount");
+const compareItems = document.querySelector("#compareItems");
+const clearCompare = document.querySelector("#clearCompare");
+
+const viewButtons = {
+  cards: document.querySelector("#cardViewButton"),
+  table: document.querySelector("#tableViewButton"),
+  coverage: document.querySelector("#coverageViewButton")
+};
+
+const maxMetric = {
+  pfs: Math.max(...EVIDENCE.filter((item) => item.pfsUnit !== "%").map((item) => item.pfs || 0), 1),
+  os: Math.max(...EVIDENCE.filter((item) => item.osUnit !== "%").map((item) => item.os || 0), 1)
+};
+
+function unique(values) {
+  return [...new Set(values)].sort((a, b) => a.localeCompare(b));
+}
+
+function makeChip(label, value, active, onClick) {
+  const button = document.createElement("button");
+  button.className = `chip${active ? " active" : ""}`;
+  button.type = "button";
+  button.textContent = label;
+  button.addEventListener("click", () => onClick(value));
+  return button;
+}
+
+function initializeFilters() {
+  renderChipGroup(cancerFilters, ["All", ...unique(EVIDENCE.map((item) => item.cancer))], state.cancer, (value) => {
+    state.cancer = value;
+    state.subtype = "All";
+    syncSubtypeOptions();
+    render();
+  });
+
+  const lineValues = ["All", ...unique(EVIDENCE.map((item) => item.line)).sort((a, b) => lineRank(a) - lineRank(b))];
+  renderChipGroup(lineFilters, lineValues, state.line, (value) => {
+    state.line = value;
+    render();
+  });
+
+  renderChipGroup(evidenceFilters, ["All", ...unique(EVIDENCE.map((item) => item.evidence))], state.evidence, (value) => {
+    state.evidence = value;
+    render();
+  });
+
+  syncSubtypeOptions();
+}
+
+function renderChipGroup(target, values, active, onClick) {
+  target.replaceChildren();
+  values.forEach((value) => {
+    target.appendChild(makeChip(value, value, value === active, onClick));
+  });
+}
+
+function syncSubtypeOptions() {
+  const source = state.cancer === "All" ? EVIDENCE : EVIDENCE.filter((item) => item.cancer === state.cancer);
+  const subtypes = ["All", ...unique(source.map((item) => item.subtype))];
+  subtypeSelect.replaceChildren();
+  subtypes.forEach((subtype) => {
+    const option = document.createElement("option");
+    option.value = subtype;
+    option.textContent = subtype;
+    subtypeSelect.appendChild(option);
+  });
+  subtypeSelect.value = subtypes.includes(state.subtype) ? state.subtype : "All";
+  state.subtype = subtypeSelect.value;
+}
+
+function filteredRecords() {
+  const search = state.search.trim().toLowerCase();
+  return EVIDENCE.filter((item) => {
+    const haystack = [
+      item.cancer,
+      item.disease,
+      item.subtype,
+      item.biomarker,
+      item.line,
+      item.regimen,
+      item.trial,
+      item.population,
+      item.note,
+      REFERENCES[item.ref]?.label || ""
+    ]
+      .join(" ")
+      .toLowerCase();
+
+    return (
+      (state.cancer === "All" || item.cancer === state.cancer) &&
+      (state.line === "All" || item.line === state.line) &&
+      (state.evidence === "All" || item.evidence === state.evidence) &&
+      (state.subtype === "All" || item.subtype === state.subtype) &&
+      (!search || haystack.includes(search))
+    );
+  }).sort((a, b) => {
+    const cancer = a.cancer.localeCompare(b.cancer);
+    if (cancer) return cancer;
+    const subtype = a.subtype.localeCompare(b.subtype);
+    if (subtype) return subtype;
+    return lineRank(a.line) - lineRank(b.line);
+  });
+}
+
+function lineRank(line) {
+  const ranks = {
+    "1L": 1,
+    "1L/2L": 1.5,
+    "1L/any": 1.6,
+    "2L": 2,
+    "2L/3L+": 2.5,
+    "2L+": 3,
+    "3L+": 4,
+    Maintenance: 4.5,
+    Consolidation: 5,
+    "Post-CRT": 5.5,
+    Adjuvant: 6,
+    Neoadjuvant: 6.5
+  };
+  return ranks[line] || 99;
+}
+
+function cancerClass(cancer) {
+  return cancer.toLowerCase();
+}
+
+function metricWidth(value, metric, unit) {
+  if (value === null || value === undefined) return 0;
+  if (metric === "orr" || unit === "%") return Math.max(3, Math.min(100, value));
+  return Math.max(3, Math.min(100, (value / maxMetric[metric]) * 100));
+}
+
+function metricBlock(label, valueText, value, metric, unit) {
+  const block = document.createElement("div");
+  block.className = "metric";
+  block.innerHTML = `
+    <div class="metric-label"><span>${label}</span><span>${unit || (metric === "orr" ? "%" : "mo")}</span></div>
+    <span class="metric-value">${valueText}</span>
+    <div class="bar-track"><div class="bar-fill ${metric}" style="width:${metricWidth(value, metric, unit)}%"></div></div>
+  `;
+  return block;
+}
+
+function renderCards(records) {
+  cardsView.replaceChildren();
+
+  if (!records.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    empty.textContent = "No records match those filters yet. Clear filters or add more evidence rows in data.js.";
+    cardsView.appendChild(empty);
+    return;
+  }
+
+  records.forEach((item) => {
+    const ref = REFERENCES[item.ref];
+    const card = document.createElement("article");
+    card.className = `evidence-card ${cancerClass(item.cancer)}`;
+    card.innerHTML = `
+      <div class="card-topline">
+        <span class="tag">${item.cancer}</span>
+        <span class="tag soft">${item.disease}</span>
+        <span class="tag soft">${item.line}</span>
+        <span class="tag soft">${item.evidence}</span>
+        ${item.status ? `<span class="tag status">${item.status}</span>` : ""}
+      </div>
+      <div class="card-title">
+        <h3>${item.regimen}</h3>
+        <p>${item.subtype} - ${item.biomarker}</p>
+      </div>
+    `;
+
+    const metrics = document.createElement("div");
+    metrics.className = "metric-grid";
+    metrics.append(
+      metricBlock(item.orrLabel || "ORR", item.orrText, item.orr, "orr", item.orrUnit),
+      metricBlock(item.pfsLabel || "PFS", item.pfsText, item.pfs, "pfs", item.pfsUnit),
+      metricBlock(item.osLabel || "OS", item.osText, item.os, "os", item.osUnit)
+    );
+    card.appendChild(metrics);
+
+    const context = document.createElement("div");
+    context.className = "context-line";
+    context.innerHTML = `
+      <span><strong>${item.trial}</strong> - ${item.phase}; n=${item.n}</span>
+      <span>${item.population}</span>
+      <span>${item.note}</span>
+    `;
+    card.appendChild(context);
+
+    const actions = document.createElement("div");
+    actions.className = "card-actions";
+    actions.innerHTML = `<a class="ref-link" href="${ref.url}" target="_blank" rel="noreferrer">${ref.label}</a>`;
+    const compare = document.createElement("button");
+    compare.type = "button";
+    compare.className = `compare-button${state.compare.has(item.id) ? " selected" : ""}`;
+    compare.textContent = state.compare.has(item.id) ? "Selected" : "Compare";
+    compare.addEventListener("click", () => toggleCompare(item.id));
+    actions.appendChild(compare);
+    card.appendChild(actions);
+
+    cardsView.appendChild(card);
+  });
+}
+
+function renderTable(records) {
+  evidenceTable.replaceChildren();
+  records.forEach((item) => {
+    const ref = REFERENCES[item.ref];
+    const row = document.createElement("tr");
+    row.innerHTML = `
+      <td>${item.cancer}<br><span class="muted">${item.disease}</span></td>
+      <td><strong>${item.subtype}</strong><br>${item.biomarker}</td>
+      <td>${item.line}</td>
+      <td>${item.regimen}</td>
+      <td>${item.trial}<br><span class="muted">${item.phase}; n=${item.n}</span></td>
+      <td>${item.orrText}</td>
+      <td>${item.pfsLabel || "PFS"}: ${item.pfsText}</td>
+      <td>${item.osLabel || "OS"}: ${item.osText}</td>
+      <td><a href="${ref.url}" target="_blank" rel="noreferrer">${ref.label}</a></td>
+    `;
+    evidenceTable.appendChild(row);
+  });
+}
+
+function renderCoverage(records) {
+  coverageMap.replaceChildren();
+  const lines = unique(records.map((item) => item.line)).sort((a, b) => lineRank(a) - lineRank(b));
+  const groups = unique(records.map((item) => `${item.cancer} - ${item.subtype}`));
+
+  const header = document.createElement("div");
+  header.className = "coverage-row";
+  header.style.setProperty("--line-count", lines.length);
+  header.innerHTML = `<div class="coverage-name">Subtype</div>${lines.map((line) => `<div class="coverage-name">${line}</div>`).join("")}`;
+  coverageMap.appendChild(header);
+
+  groups.forEach((group) => {
+    const row = document.createElement("div");
+    row.className = "coverage-row";
+    row.style.setProperty("--line-count", lines.length);
+    const [cancer, ...subtypeParts] = group.split(" - ");
+    const subtype = subtypeParts.join(" - ");
+    const counts = lines.map((line) => {
+      const count = records.filter((item) => item.cancer === cancer && item.subtype === subtype && item.line === line).length;
+      return `<div class="coverage-cell${count ? " has-data" : ""}">${count || "-"}</div>`;
+    });
+    row.innerHTML = `<div class="coverage-name">${group}</div>${counts.join("")}`;
+    coverageMap.appendChild(row);
+  });
+}
+
+function renderReferences(records) {
+  const refs = unique(records.map((item) => item.ref));
+  referenceList.replaceChildren();
+  refs.forEach((key) => {
+    const ref = REFERENCES[key];
+    const card = document.createElement("article");
+    card.className = "reference-card";
+    const linkedCount = records.filter((item) => item.ref === key).length;
+    card.innerHTML = `
+      <strong><a href="${ref.url}" target="_blank" rel="noreferrer">${ref.label}</a></strong>
+      <span>${ref.type} - ${linkedCount} visible record${linkedCount === 1 ? "" : "s"}</span>
+      <span>${ref.note}</span>
+    `;
+    referenceList.appendChild(card);
+  });
+}
+
+function updateStats(records) {
+  const subtypes = unique(records.map((item) => `${item.cancer}:${item.subtype}`));
+  const refs = unique(records.map((item) => item.ref));
+  const pfsValues = records.map((item) => item.pfs).filter((value) => typeof value === "number");
+  const bestPfs = pfsValues.length ? `${Math.max(...pfsValues).toFixed(1)} mo` : "-";
+
+  document.querySelector("#entryCount").textContent = records.length;
+  document.querySelector("#subtypeCount").textContent = subtypes.length;
+  document.querySelector("#referenceCount").textContent = refs.length;
+  document.querySelector("#bestPfs").textContent = bestPfs;
+}
+
+function toggleCompare(id) {
+  if (state.compare.has(id)) {
+    state.compare.delete(id);
+  } else {
+    state.compare.add(id);
+  }
+  render();
+}
+
+function renderCompareTray() {
+  const selected = EVIDENCE.filter((item) => state.compare.has(item.id));
+  compareTray.hidden = selected.length === 0;
+  compareCount.textContent = `${selected.length} selected`;
+  compareItems.replaceChildren();
+  selected.forEach((item) => {
+    const mini = document.createElement("div");
+    mini.className = "compare-mini";
+    mini.innerHTML = `
+      <strong>${item.regimen}</strong>
+      <span>${item.subtype} | ${item.line}</span>
+      <span>${item.orrLabel || "ORR"} ${item.orrText} | ${item.pfsLabel || "PFS"} ${item.pfsText} | ${item.osLabel || "OS"} ${item.osText}</span>
+    `;
+    compareItems.appendChild(mini);
+  });
+}
+
+function setView(view) {
+  state.view = view;
+  cardsView.classList.toggle("hidden", view !== "cards");
+  tableView.classList.toggle("hidden", view !== "table");
+  coverageView.classList.toggle("hidden", view !== "coverage");
+  Object.entries(viewButtons).forEach(([key, button]) => {
+    button.classList.toggle("active", key === view);
+  });
+}
+
+function render() {
+  const records = filteredRecords();
+  initializeFilters();
+  updateStats(records);
+  renderCards(records);
+  renderTable(records);
+  renderCoverage(records);
+  renderReferences(records);
+  renderCompareTray();
+  setView(state.view);
+}
+
+searchInput.addEventListener("input", (event) => {
+  state.search = event.target.value;
+  render();
+});
+
+subtypeSelect.addEventListener("change", (event) => {
+  state.subtype = event.target.value;
+  render();
+});
+
+clearFilters.addEventListener("click", () => {
+  state.cancer = "All";
+  state.line = "All";
+  state.evidence = "All";
+  state.subtype = "All";
+  state.search = "";
+  searchInput.value = "";
+  render();
+});
+
+clearCompare.addEventListener("click", () => {
+  state.compare.clear();
+  render();
+});
+
+Object.entries(viewButtons).forEach(([view, button]) => {
+  button.addEventListener("click", () => {
+    setView(view);
+  });
+});
+
+initializeFilters();
+render();

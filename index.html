@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OncoLens Evidence KB</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="side-panel">
+        <div class="brand-block">
+          <div class="brand-mark">OL</div>
+          <div>
+            <h1>OncoLens</h1>
+            <p>ORR, PFS, OS by subtype, treatment, and line</p>
+          </div>
+        </div>
+
+        <label class="search-box">
+          <span>Search</span>
+          <input id="searchInput" type="search" placeholder="EGFR, PAPILLON, carboplatin..." />
+        </label>
+
+        <section class="filter-section">
+          <h2>Cancer</h2>
+          <div id="cancerFilters" class="chip-row" aria-label="Cancer filters"></div>
+        </section>
+
+        <section class="filter-section">
+          <h2>Line</h2>
+          <div id="lineFilters" class="chip-row" aria-label="Line filters"></div>
+        </section>
+
+        <section class="filter-section">
+          <h2>Evidence</h2>
+          <div id="evidenceFilters" class="chip-row" aria-label="Evidence filters"></div>
+        </section>
+
+        <section class="filter-section">
+          <h2>Subtype</h2>
+          <select id="subtypeSelect" aria-label="Subtype filter"></select>
+        </section>
+
+        <button id="clearFilters" class="ghost-button" type="button">Clear filters</button>
+
+        <div class="small-note">
+          Educational evidence browser only. Values are trial or real-world cohort summaries, not a prescribing recommendation.
+        </div>
+      </aside>
+
+      <main class="main-panel">
+        <header class="hero-band">
+          <div>
+            <p class="eyebrow">Advanced/metastatic systemic therapy focus</p>
+            <h2>Find the outcome data fast.</h2>
+            <p>
+              Filter by tumor family, molecular subtype, line of therapy, regimen, or trial.
+              Each result keeps ORR, median PFS, median OS, study context, and the reference together.
+            </p>
+          </div>
+          <div class="hero-actions" aria-label="View controls">
+            <button id="cardViewButton" class="view-button active" type="button">Cards</button>
+            <button id="tableViewButton" class="view-button" type="button">Table</button>
+            <button id="coverageViewButton" class="view-button" type="button">Coverage</button>
+          </div>
+        </header>
+
+        <section class="stats-grid" aria-label="Summary statistics">
+          <article>
+            <span id="entryCount">0</span>
+            <p>matching records</p>
+          </article>
+          <article>
+            <span id="subtypeCount">0</span>
+            <p>subtypes visible</p>
+          </article>
+          <article>
+            <span id="referenceCount">0</span>
+            <p>linked references</p>
+          </article>
+          <article>
+            <span id="bestPfs">-</span>
+            <p>longest median PFS shown</p>
+          </article>
+        </section>
+
+        <section class="quick-guide">
+          <div>
+            <strong>How to read this</strong>
+            <span>ORR and percent endpoints are capped at 100%; month-based PFS/DFS/EFS/DOR and OS bars use separate scales. "NR" means not reached, "NE" not estimable, and "NA" not applicable or not reported.</span>
+          </div>
+          <div>
+            <strong>Scope</strong>
+            <span>This first build is a curated, reference-backed seed across lung cancer, melanoma, and RCC. The data model is ready for deeper local guideline curation.</span>
+          </div>
+        </section>
+
+        <section id="cardsView" class="cards-grid" aria-live="polite"></section>
+
+        <section id="tableView" class="table-wrap hidden" aria-live="polite">
+          <table>
+            <thead>
+              <tr>
+                <th>Cancer</th>
+                <th>Subtype</th>
+                <th>Line</th>
+                <th>Treatment</th>
+                <th>Trial/source</th>
+                <th>ORR</th>
+                <th>PFS/DFS/EFS/DOR</th>
+                <th>OS</th>
+                <th>Reference</th>
+              </tr>
+            </thead>
+            <tbody id="evidenceTable"></tbody>
+          </table>
+        </section>
+
+        <section id="coverageView" class="coverage-wrap hidden" aria-live="polite">
+          <div class="section-heading">
+            <div>
+              <h3>Coverage Map</h3>
+              <p>Each dot is an evidence record in that subtype and line.</p>
+            </div>
+          </div>
+          <div id="coverageMap" class="coverage-map"></div>
+        </section>
+
+        <section class="references-panel">
+          <div class="section-heading">
+            <div>
+              <h3>Reference Library</h3>
+              <p>Sources linked from the visible records.</p>
+            </div>
+          </div>
+          <div id="referenceList" class="reference-list"></div>
+        </section>
+      </main>
+    </div>
+
+    <div id="compareTray" class="compare-tray" hidden>
+      <div>
+        <strong id="compareCount">0 selected</strong>
+        <span>Compare records side by side</span>
+      </div>
+      <div id="compareItems" class="compare-items"></div>
+      <button id="clearCompare" type="button">Clear</button>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="data-extra.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
