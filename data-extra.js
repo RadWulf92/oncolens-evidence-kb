@@ -1,252 +1,294 @@
 Object.assign(REFERENCES, {
   pacific: {
     label: "PACIFIC 5-year update",
+    pmid: "35108059",
     type: "Phase III",
-    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC9015199/",
+    url: "https://pubmed.ncbi.nlm.nih.gov/35108059/",
     note: "Durvalumab after concurrent chemoradiotherapy in unresectable stage III NSCLC."
   },
   laura: {
     label: "LAURA osimertinib post-CRT",
+    pmid: "39442049",
     type: "Phase III",
-    url: "https://www.nejm.org/doi/full/10.1056/NEJMoa2402614",
+    url: "https://pubmed.ncbi.nlm.nih.gov/39442049/",
     note: "Osimertinib after definitive chemoradiotherapy in unresectable stage III EGFR-mutated NSCLC."
   },
   adaura: {
-    label: "ADAURA updated DFS/OS",
+    label: "ADAURA overall survival",
+    pmid: "37272535",
     type: "Phase III",
-    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10082285/",
+    url: "https://pubmed.ncbi.nlm.nih.gov/37272535/",
     note: "Adjuvant osimertinib after complete resection of EGFR-mutated stage IB-IIIA NSCLC."
   },
   alina: {
     label: "ALINA adjuvant alectinib",
+    pmid: "38598794",
     type: "Phase III",
-    url: "https://www.cancer.gov/news-events/cancer-currents-blog/2024/fda-alectinib-lung-cancer-alk-positive",
+    url: "https://pubmed.ncbi.nlm.nih.gov/38598794/",
     note: "Adjuvant alectinib versus platinum chemotherapy after resection of ALK-positive NSCLC."
   },
   impower010: {
-    label: "IMpower010 adjuvant atezolizumab",
+    label: "IMpower010 primary DFS results",
+    pmid: "34555333",
     type: "Phase III",
     url: "https://pubmed.ncbi.nlm.nih.gov/34555333/",
     note: "Atezolizumab after adjuvant chemotherapy in resected stage II-IIIA PD-L1-positive NSCLC."
   },
   keynote671: {
     label: "KEYNOTE-671 perioperative pembrolizumab",
+    pmid: "39288781",
     type: "Phase III",
-    url: "https://www.nejm.org/doi/full/10.1056/NEJMoa2302983",
+    url: "https://pubmed.ncbi.nlm.nih.gov/39288781/",
     note: "Neoadjuvant pembrolizumab plus chemotherapy followed by surgery and adjuvant pembrolizumab."
   },
   mariposa: {
-    label: "MARIPOSA amivantamab/lazertinib",
+    label: "MARIPOSA OS update",
+    pmid: "40923797",
     type: "Phase III",
-    url: "https://www.ncbi.nlm.nih.gov/books/NBK617243/",
+    url: "https://pubmed.ncbi.nlm.nih.gov/40923797/",
     note: "First-line amivantamab plus lazertinib versus osimertinib in common EGFR-mutated NSCLC."
   },
   aura3: {
     label: "AURA3 osimertinib T790M",
+    pmid: "27959700",
     type: "Phase III",
-    url: "https://www.nejm.org/doi/full/10.1056/NEJMoa1612674",
+    url: "https://pubmed.ncbi.nlm.nih.gov/27959700/",
     note: "Osimertinib versus platinum-pemetrexed in T790M-positive NSCLC after EGFR TKI."
   },
   alta1l: {
     label: "ALTA-1L brigatinib",
+    pmid: "33746027",
     type: "Phase III",
     url: "https://pubmed.ncbi.nlm.nih.gov/33746027/",
     note: "Brigatinib versus crizotinib in ALK inhibitor-naive ALK-positive NSCLC."
   },
   vision: {
-    label: "VISION tepotinib",
+    label: "VISION tepotinib long-term follow-up",
+    pmid: "37270698",
     type: "Phase II",
-    url: "https://www.nejm.org/doi/full/10.1056/NEJMoa2004407",
+    url: "https://pubmed.ncbi.nlm.nih.gov/37270698/",
     note: "Tepotinib in MET exon 14 skipping NSCLC."
   },
   libretto431: {
     label: "LIBRETTO-431 selpercatinib",
+    pmid: "37870973",
     type: "Phase III",
-    url: "https://www.nejm.org/doi/full/10.1056/NEJMoa2309457",
+    url: "https://pubmed.ncbi.nlm.nih.gov/37870973/",
     note: "First-line selpercatinib versus platinum-pemetrexed with or without pembrolizumab in RET fusion-positive NSCLC."
   },
   arrow: {
     label: "ARROW pralsetinib",
+    pmid: "35973665",
     type: "Phase I/II",
     url: "https://pubmed.ncbi.nlm.nih.gov/35973665/",
     note: "Pralsetinib in RET fusion-positive NSCLC, including treatment-naive and platinum-pretreated cohorts."
   },
   entrectinibRos1: {
-    label: "Entrectinib ROS1 integrated analysis",
+    label: "Entrectinib ROS1 updated analysis",
+    pmid: "38245456",
     type: "Integrated phase I/II",
-    url: "https://pubmed.ncbi.nlm.nih.gov/31590993/",
+    url: "https://pubmed.ncbi.nlm.nih.gov/38245456/",
     note: "Entrectinib in ROS1-positive metastatic NSCLC."
   },
   entrectinibNtrk: {
-    label: "Entrectinib NTRK FDA approval",
+    label: "Entrectinib NTRK integrated analysis",
+    pmid: "31838007",
     type: "Integrated phase I/II",
-    url: "https://www.fda.gov/drugs/resources-information-approved-drugs/fda-approves-entrectinib-ntrk-solid-tumors-and-ros-1-nsclc",
+    url: "https://pubmed.ncbi.nlm.nih.gov/31838007/",
     note: "Entrectinib in NTRK fusion-positive solid tumors and ROS1-positive NSCLC."
   },
   larotrectinib: {
-    label: "Larotrectinib NTRK pooled analysis",
+    label: "Larotrectinib pooled analysis",
+    pmid: "32105622",
     type: "Integrated phase I/II",
-    url: "https://www.ncbi.nlm.nih.gov/books/NBK537814/",
+    url: "https://pubmed.ncbi.nlm.nih.gov/32105622/",
     note: "Tumor-agnostic larotrectinib in NTRK fusion-positive cancers."
   },
   sunvozertinib: {
-    label: "Sunvozertinib FDA approval",
+    label: "WU-KONG1B sunvozertinib",
+    pmid: "40923280",
     type: "Phase II / accelerated approval",
-    url: "https://www.fda.gov/drugs/resources-information-approved-drugs/fda-grants-accelerated-approval-sunvozertinib-metastatic-non-small-cell-lung-cancer-egfr-exon-20",
+    url: "https://pubmed.ncbi.nlm.nih.gov/40923280/",
     note: "Post-platinum EGFR exon 20 insertion NSCLC."
   },
   zongertinib1l: {
-    label: "Zongertinib first-line FDA expansion",
+    label: "First-line zongertinib",
+    pmid: "41985129",
     type: "Phase I/II / accelerated approval",
-    url: "https://www.fda.gov/drugs/resources-information-approved-drugs/fda-grants-accelerated-approval-zongertinib-unresectable-or-metastatic-non-squamous-non-small-cell",
+    url: "https://pubmed.ncbi.nlm.nih.gov/41985129/",
     note: "First-line HER2 TKD activating-mutated nonsquamous NSCLC accelerated approval."
   },
   zongertinib: {
-    label: "Zongertinib post-platinum FDA approval",
+    label: "Zongertinib previously treated HER2-mutant NSCLC",
+    pmid: "40293180",
     type: "Phase I/II / accelerated approval",
-    url: "https://www.fda.gov/drugs/resources-information-approved-drugs/fda-grants-accelerated-approval-zongertinib-non-squamous-nsclc-her2-tkd-activating-mutations",
+    url: "https://pubmed.ncbi.nlm.nih.gov/40293180/",
     note: "Post-systemic therapy HER2 TKD activating-mutated nonsquamous NSCLC."
   },
   sevabertinib: {
-    label: "Sevabertinib FDA approval",
+    label: "SOHO-01 sevabertinib",
+    pmid: "41104928",
     type: "Phase I/II / accelerated approval",
-    url: "https://www.fda.gov/drugs/resources-information-approved-drugs/fda-grants-accelerated-approval-sevabertinib-non-squamous-non-small-cell-lung-cancer",
+    url: "https://pubmed.ncbi.nlm.nih.gov/41104928/",
     note: "HER2 TKD activating-mutated nonsquamous NSCLC after prior systemic therapy."
   },
   zenocutuzumab: {
-    label: "Zenocutuzumab FDA approval",
+    label: "Zenocutuzumab in NRG1 fusion-positive cancer",
+    pmid: "39908431",
     type: "Phase II / accelerated approval",
-    url: "https://www.fda.gov/drugs/resources-information-approved-drugs/fda-grants-accelerated-approval-zenocutuzumab-zbco-non-small-cell-lung-cancer-and-pancreatic",
+    url: "https://pubmed.ncbi.nlm.nih.gov/39908431/",
     note: "NRG1 fusion-positive NSCLC after prior systemic therapy."
   },
   checkmate9la: {
-    label: "CheckMate 9LA 5-year",
+    label: "CheckMate 9LA 5-year outcomes",
+    pmid: "39321943",
     type: "Phase III",
     url: "https://pubmed.ncbi.nlm.nih.gov/39321943/",
     note: "Nivolumab plus ipilimumab with two cycles of chemotherapy in metastatic NSCLC."
   },
   impower150: {
     label: "IMpower150 ABCP",
+    pmid: "30922878",
     type: "Phase III",
     url: "https://pubmed.ncbi.nlm.nih.gov/30922878/",
     note: "Atezolizumab, bevacizumab, carboplatin, and paclitaxel in metastatic nonsquamous NSCLC."
   },
   oak: {
     label: "OAK atezolizumab",
+    pmid: "27979383",
     type: "Phase III",
     url: "https://pubmed.ncbi.nlm.nih.gov/27979383/",
     note: "Atezolizumab versus docetaxel after platinum therapy in NSCLC."
   },
   dellphi301: {
     label: "DeLLphi-301 tarlatamab",
+    pmid: "37861218",
     type: "Phase II / accelerated approval",
-    url: "https://www.ncbi.nlm.nih.gov/books/NBK618123/",
+    url: "https://pubmed.ncbi.nlm.nih.gov/37861218/",
     note: "Tarlatamab in relapsed/refractory extensive-stage SCLC after platinum and at least one other line."
   },
   topotecan: {
     label: "Topotecan relapsed SCLC review",
+    pmid: "21127755",
     type: "Prospective trials / review",
-    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC2994215/",
+    url: "https://pubmed.ncbi.nlm.nih.gov/21127755/",
     note: "Topotecan as a benchmark regimen in relapsed SCLC."
   },
   dreamseq: {
     label: "DREAMseq EA6134",
+    pmid: "36166727",
     type: "Phase III",
-    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC9839305/",
+    url: "https://pubmed.ncbi.nlm.nih.gov/36166727/",
     note: "Sequencing nivolumab/ipilimumab and dabrafenib/trametinib in BRAF V600-mutant metastatic melanoma."
   },
   nadina: {
     label: "NADINA neoadjuvant melanoma",
+    pmid: "38828984",
     type: "Phase III",
-    url: "https://www.nejm.org/doi/full/10.1056/NEJMoa2402604",
+    url: "https://pubmed.ncbi.nlm.nih.gov/38828984/",
     note: "Neoadjuvant ipilimumab/nivolumab followed by response-adapted adjuvant therapy in macroscopic stage III melanoma."
   },
   keynote716: {
     label: "KEYNOTE-716 adjuvant pembrolizumab",
+    pmid: "40198940",
     type: "Phase III",
     url: "https://pubmed.ncbi.nlm.nih.gov/40198940/",
     note: "Adjuvant pembrolizumab for resected stage IIB/IIC melanoma."
   },
   keynote054: {
     label: "KEYNOTE-054 adjuvant pembrolizumab",
+    pmid: "39571246",
     type: "Phase III",
     url: "https://pubmed.ncbi.nlm.nih.gov/39571246/",
     note: "Adjuvant pembrolizumab versus placebo in resected high-risk stage III melanoma."
   },
   checkmate238: {
-    label: "CheckMate 238 adjuvant nivolumab",
+    label: "CheckMate 238 5-year efficacy",
+    pmid: "37058595",
     type: "Phase III",
-    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6916343/",
+    url: "https://pubmed.ncbi.nlm.nih.gov/37058595/",
     note: "Adjuvant nivolumab versus ipilimumab in resected stage IIIB-C/IV melanoma."
   },
   combiadAdj: {
-    label: "COMBI-AD adjuvant dabrafenib/trametinib",
+    label: "COMBI-AD final results",
+    pmid: "38899716",
     type: "Phase III",
-    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=fee1e6b1-e1a5-4254-9f2e-a70e0f8dbdea&version=36",
+    url: "https://pubmed.ncbi.nlm.nih.gov/38899716/",
     note: "Adjuvant dabrafenib plus trametinib in resected BRAF V600-mutant stage III melanoma."
   },
   lifileucel: {
-    label: "C-144-01 lifileucel 5-year",
+    label: "C-144-01 lifileucel 5-year analysis",
+    pmid: "40454684",
     type: "Phase II / accelerated approval",
-    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12622280/",
+    url: "https://pubmed.ncbi.nlm.nih.gov/40454684/",
     note: "Tumor-infiltrating lymphocyte therapy in advanced melanoma after anti-PD-1-based therapy."
   },
   kitMelanoma: {
-    label: "KIT-mutant melanoma imatinib",
+    label: "KIT melanoma imatinib phase II",
+    pmid: "23775962",
     type: "Phase II",
     url: "https://pubmed.ncbi.nlm.nih.gov/23775962/",
     note: "Imatinib in melanoma with KIT mutations or amplification."
   },
   javelin101: {
     label: "JAVELIN Renal 101 final analysis",
+    pmid: "39706335",
     type: "Phase III",
-    url: "https://www.sciencedirect.com/science/article/pii/S0923753424049871",
+    url: "https://pubmed.ncbi.nlm.nih.gov/39706335/",
     note: "Avelumab plus axitinib versus sunitinib in untreated advanced RCC."
   },
   cabosun: {
-    label: "CABOSUN cabozantinib",
+    label: "CABOSUN cabozantinib final analysis",
+    pmid: "29550566",
     type: "Phase II",
-    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6057479/",
+    url: "https://pubmed.ncbi.nlm.nih.gov/29550566/",
     note: "Cabozantinib versus sunitinib as initial therapy in intermediate/poor-risk metastatic RCC."
   },
   tivo3: {
     label: "TIVO-3 tivozanib",
+    pmid: "31810797",
     type: "Phase III",
     url: "https://pubmed.ncbi.nlm.nih.gov/31810797/",
     note: "Tivozanib versus sorafenib after two or three prior systemic regimens in RCC."
   },
   axis: {
-    label: "AXIS axitinib",
+    label: "AXIS axitinib update",
+    pmid: "24823696",
     type: "Phase III",
-    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4056058/",
+    url: "https://pubmed.ncbi.nlm.nih.gov/24823696/",
     note: "Axitinib versus sorafenib after one prior systemic therapy in RCC."
   },
   keynote564: {
-    label: "KEYNOTE-564 adjuvant pembrolizumab",
+    label: "KEYNOTE-564 overall survival",
+    pmid: "38631003",
     type: "Phase III",
-    url: "https://kidney.uroonco.uroweb.org/publication/overall-survival-with-adjuvant-pembrolizumab-in-renal-cell-carcinoma/",
+    url: "https://pubmed.ncbi.nlm.nih.gov/38631003/",
     note: "Adjuvant pembrolizumab after surgery in clear cell RCC at increased recurrence risk."
   },
   strac: {
     label: "S-TRAC adjuvant sunitinib",
+    pmid: "28967554",
     type: "Phase III",
-    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6684251/",
+    url: "https://pubmed.ncbi.nlm.nih.gov/28967554/",
     note: "Adjuvant sunitinib in high-risk locoregional RCC after nephrectomy."
   },
   checkmate920ncc: {
-    label: "CheckMate 920 non-clear cell",
+    label: "CheckMate 920 non-clear cell RCC",
+    pmid: "35210307",
     type: "Phase IIIb/IV",
-    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8883262/",
+    url: "https://pubmed.ncbi.nlm.nih.gov/35210307/",
     note: "Nivolumab plus ipilimumab in untreated advanced non-clear cell RCC."
   },
   caboNivoNcc: {
-    label: "Cabozantinib/nivolumab non-clear cell RCC",
+    label: "Cabozantinib/nivolumab non-clear cell RCC update",
+    pmid: "38782695",
     type: "Phase II",
-    url: "https://ascopost.com/news/march-2022/cabozantinib-plus-nivolumab-in-advanced-non-clear-cell-renal-cell-carcinoma/",
+    url: "https://pubmed.ncbi.nlm.nih.gov/38782695/",
     note: "Cabozantinib plus nivolumab in papillary, unclassified, translocation-associated, and chromophobe RCC cohorts."
   },
   collectingDuct: {
     label: "GETUG collecting duct chemotherapy",
+    pmid: "17437788",
     type: "Phase II",
     url: "https://pubmed.ncbi.nlm.nih.gov/17437788/",
     note: "Gemcitabine plus platinum in metastatic collecting duct carcinoma."
