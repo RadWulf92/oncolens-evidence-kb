@@ -8,7 +8,7 @@ Open `index.html` in a browser. No build step is required.
 
 ## Edit The Dataset
 
-Evidence records live in `data.js` and the verified expansion file `data-extra.js`.
+Evidence records live in `data.js` and the verified expansion file `data-extra.js`. PubMed-specific reference links are enforced in `pubmed-overrides.js`.
 
 Each record includes:
 

@@ -283,7 +283,7 @@ function renderReferences(records) {
     const linkedCount = records.filter((item) => item.ref === key).length;
     card.innerHTML = `
       <strong><a href="${ref.url}" target="_blank" rel="noreferrer">${ref.label}</a></strong>
-      <span>${ref.type} - ${linkedCount} visible record${linkedCount === 1 ? "" : "s"}</span>
+      <span>${ref.type} - PMID ${ref.pmid || "pending"} - ${linkedCount} visible record${linkedCount === 1 ? "" : "s"}</span>
       <span>${ref.note}</span>
     `;
     referenceList.appendChild(card);
