@@ -301,22 +301,10 @@ a {
   gap: 14px;
   padding: 18px;
   border: 1px solid var(--line);
-  border-left: 5px solid var(--blue);
+  border-left: 5px solid var(--accent, var(--blue));
   border-radius: 8px;
   background: var(--panel);
   box-shadow: 0 10px 24px rgba(20, 32, 50, 0.05);
-}
-
-.evidence-card.lung {
-  border-left-color: var(--blue);
-}
-
-.evidence-card.melanoma {
-  border-left-color: var(--rose);
-}
-
-.evidence-card.kidney {
-  border-left-color: var(--green);
 }
 
 .card-topline {
@@ -368,12 +356,12 @@ a {
 
 .metric-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
   gap: 8px;
 }
 
 .metric {
-  min-height: 112px;
+  min-height: 120px;
   padding: 10px;
   border: 1px solid #e5e7eb;
   border-radius: 8px;
@@ -398,25 +386,65 @@ a {
   line-height: 1.1;
 }
 
-.bar-track {
+.bar-track,
+.duration-rail {
   height: 8px;
   overflow: hidden;
   border-radius: 999px;
   background: #e5e7eb;
 }
 
-.bar-fill {
+.duration-rail {
+  position: relative;
+  background:
+    linear-gradient(90deg, transparent 24%, rgba(100, 116, 139, 0.26) 25%, transparent 26%),
+    linear-gradient(90deg, transparent 49%, rgba(100, 116, 139, 0.26) 50%, transparent 51%),
+    linear-gradient(90deg, transparent 74%, rgba(100, 116, 139, 0.26) 75%, transparent 76%),
+    #e5e7eb;
+}
+
+.duration-fill {
   height: 100%;
   border-radius: 999px;
   background: var(--blue);
 }
 
-.bar-fill.pfs {
+.duration-fill.pfs {
   background: var(--teal);
 }
 
-.bar-fill.os {
+.duration-fill.os {
   background: var(--amber);
+}
+
+.duration-fill.dor {
+  background: var(--violet);
+}
+
+.response-metric {
+  display: grid;
+  align-content: start;
+}
+
+.response-ring {
+  display: grid;
+  place-items: center;
+  width: 74px;
+  height: 74px;
+  margin: 8px auto 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at center, #ffffff 0 53%, transparent 54%),
+    conic-gradient(var(--accent, var(--blue)) var(--degree), #e5e7eb 0);
+}
+
+.response-ring span {
+  max-width: 54px;
+  color: var(--ink);
+  font-size: 0.92rem;
+  font-weight: 850;
+  line-height: 1.05;
+  text-align: center;
 }
 
 .context-line {
@@ -462,7 +490,7 @@ a {
 
 table {
   width: 100%;
-  min-width: 1040px;
+  min-width: 1180px;
   border-collapse: collapse;
 }
 

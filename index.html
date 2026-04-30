@@ -23,7 +23,12 @@
         </label>
 
         <section class="filter-section">
-          <h2>Cancer</h2>
+          <h2>Tumor group</h2>
+          <div id="groupFilters" class="chip-row" aria-label="Tumor group filters"></div>
+        </section>
+
+        <section class="filter-section">
+          <h2>Tumor type</h2>
           <div id="cancerFilters" class="chip-row" aria-label="Cancer filters"></div>
         </section>
 
@@ -52,11 +57,11 @@
       <main class="main-panel">
         <header class="hero-band">
           <div>
-            <p class="eyebrow">Advanced/metastatic systemic therapy focus</p>
+            <p class="eyebrow">Solid-tumour systemic therapy evidence</p>
             <h2>Find the outcome data fast.</h2>
             <p>
-              Filter by tumor family, molecular subtype, line of therapy, regimen, or trial.
-              Each result keeps ORR, median PFS, median OS, study context, and the reference together.
+              Filter by tumour family, subtype, line of therapy, regimen, or trial.
+              Each result keeps ORR, PFS/DFS/EFS, OS, DOR where available, study context, and the PubMed reference together.
             </p>
           </div>
           <div class="hero-actions" aria-label="View controls">
@@ -88,7 +93,7 @@
         <section class="quick-guide">
           <div>
             <strong>How to read this</strong>
-            <span>ORR and percent endpoints are capped at 100%; month-based PFS/DFS/EFS/DOR and OS bars use separate scales. "NR" means not reached, "NE" not estimable, and "NA" not applicable or not reported.</span>
+            <span>ORR is shown as a response ring. PFS/DFS/EFS, OS, and DOR are duration rails scaled in months unless marked as percentages. "NR" means not reached, "NE" not estimable, and "NA" not applicable or not reported.</span>
           </div>
           <div>
             <strong>Scope</strong>
@@ -110,6 +115,7 @@
                 <th>ORR</th>
                 <th>PFS/DFS/EFS/DOR</th>
                 <th>OS</th>
+                <th>DOR</th>
                 <th>Reference</th>
               </tr>
             </thead>
@@ -150,6 +156,7 @@
 
     <script src="data.js"></script>
     <script src="data-extra.js"></script>
+    <script src="data-solid.js"></script>
     <script src="pubmed-overrides.js"></script>
     <script src="app.js"></script>
   </body>

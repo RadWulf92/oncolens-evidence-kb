@@ -1,4 +1,5 @@
 const state = {
+  group: "All",
   cancer: "All",
   line: "All",
   evidence: "All",
@@ -9,6 +10,7 @@ const state = {
 };
 
 const cancerFilters = document.querySelector("#cancerFilters");
+const groupFilters = document.querySelector("#groupFilters");
 const lineFilters = document.querySelector("#lineFilters");
 const evidenceFilters = document.querySelector("#evidenceFilters");
 const subtypeSelect = document.querySelector("#subtypeSelect");
@@ -33,8 +35,11 @@ const viewButtons = {
 
 const maxMetric = {
   pfs: Math.max(...EVIDENCE.filter((item) => item.pfsUnit !== "%").map((item) => item.pfs || 0), 1),
-  os: Math.max(...EVIDENCE.filter((item) => item.osUnit !== "%").map((item) => item.os || 0), 1)
+  os: Math.max(...EVIDENCE.filter((item) => item.osUnit !== "%").map((item) => item.os || 0), 1),
+  dor: Math.max(...EVIDENCE.filter((item) => item.dorUnit !== "%").map((item) => item.dor || 0), 1)
 };
+
+let activeMaxMetric = { ...maxMetric };
 
 function unique(values) {
   return [...new Set(values)].sort((a, b) => a.localeCompare(b));
@@ -50,7 +55,16 @@ function makeChip(label, value, active, onClick) {
 }
 
 function initializeFilters() {
-  renderChipGroup(cancerFilters, ["All", ...unique(EVIDENCE.map((item) => item.cancer))], state.cancer, (value) => {
+  renderChipGroup(groupFilters, ["All", ...unique(EVIDENCE.map((item) => tumorGroup(item)))], state.group, (value) => {
+    state.group = value;
+    state.cancer = "All";
+    state.subtype = "All";
+    syncSubtypeOptions();
+    render();
+  });
+
+  const cancerSource = state.group === "All" ? EVIDENCE : EVIDENCE.filter((item) => tumorGroup(item) === state.group);
+  renderChipGroup(cancerFilters, ["All", ...unique(cancerSource.map((item) => item.cancer))], state.cancer, (value) => {
     state.cancer = value;
     state.subtype = "All";
     syncSubtypeOptions();
@@ -79,7 +93,9 @@ function renderChipGroup(target, values, active, onClick) {
 }
 
 function syncSubtypeOptions() {
-  const source = state.cancer === "All" ? EVIDENCE : EVIDENCE.filter((item) => item.cancer === state.cancer);
+  const source = EVIDENCE.filter((item) => {
+    return (state.group === "All" || tumorGroup(item) === state.group) && (state.cancer === "All" || item.cancer === state.cancer);
+  });
   const subtypes = ["All", ...unique(source.map((item) => item.subtype))];
   subtypeSelect.replaceChildren();
   subtypes.forEach((subtype) => {
@@ -112,6 +128,7 @@ function filteredRecords() {
 
     return (
       (state.cancer === "All" || item.cancer === state.cancer) &&
+      (state.group === "All" || tumorGroup(item) === state.group) &&
       (state.line === "All" || item.line === state.line) &&
       (state.evidence === "All" || item.evidence === state.evidence) &&
       (state.subtype === "All" || item.subtype === state.subtype) &&
@@ -145,23 +162,92 @@ function lineRank(line) {
 }
 
 function cancerClass(cancer) {
-  return cancer.toLowerCase();
+  return cancer.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+}
+
+function tumorGroup(item) {
+  if (item.group) return item.group;
+  const cancer = item.cancer;
+  const groups = {
+    Lung: "Thoracic",
+    Mesothelioma: "Thoracic",
+    Melanoma: "Skin",
+    "Non-melanoma skin": "Skin",
+    Kidney: "Genitourinary",
+    Urothelial: "Genitourinary",
+    Prostate: "Genitourinary",
+    "Germ cell": "Genitourinary",
+    Breast: "Breast/GYN",
+    Ovarian: "Breast/GYN",
+    Endometrial: "Breast/GYN",
+    Cervical: "Breast/GYN",
+    Colorectal: "GI",
+    Gastric: "GI",
+    Esophageal: "GI",
+    Pancreatic: "GI",
+    Biliary: "GI",
+    Liver: "GI",
+    "Head and neck": "Head/Neck",
+    Thyroid: "Endocrine/NET",
+    Neuroendocrine: "Endocrine/NET",
+    GIST: "Sarcoma/GIST",
+    Sarcoma: "Sarcoma/GIST",
+    CNS: "CNS",
+    "Tumor-agnostic": "Tumor-agnostic"
+  };
+  return groups[cancer] || "Other";
+}
+
+function groupColor(item) {
+  const colors = {
+    Thoracic: "#2563eb",
+    Skin: "#be123c",
+    Genitourinary: "#15803d",
+    "Breast/GYN": "#c026d3",
+    GI: "#b45309",
+    "Head/Neck": "#0f766e",
+    "Endocrine/NET": "#7c3aed",
+    "Sarcoma/GIST": "#a16207",
+    CNS: "#475569",
+    "Tumor-agnostic": "#0891b2",
+    Other: "#64748b"
+  };
+  return colors[tumorGroup(item)] || colors.Other;
 }
 
 function metricWidth(value, metric, unit) {
   if (value === null || value === undefined) return 0;
   if (metric === "orr" || unit === "%") return Math.max(3, Math.min(100, value));
-  return Math.max(3, Math.min(100, (value / maxMetric[metric]) * 100));
+  return Math.max(3, Math.min(100, (value / activeMaxMetric[metric]) * 100));
+}
+
+function updateActiveScales(records) {
+  activeMaxMetric = {
+    pfs: Math.max(...records.filter((item) => item.pfsUnit !== "%").map((item) => item.pfs || 0), 1),
+    os: Math.max(...records.filter((item) => item.osUnit !== "%").map((item) => item.os || 0), 1),
+    dor: Math.max(...records.filter((item) => item.dorUnit !== "%").map((item) => item.dor || 0), 1)
+  };
 }
 
 function metricBlock(label, valueText, value, metric, unit) {
   const block = document.createElement("div");
-  block.className = "metric";
-  block.innerHTML = `
-    <div class="metric-label"><span>${label}</span><span>${unit || (metric === "orr" ? "%" : "mo")}</span></div>
-    <span class="metric-value">${valueText}</span>
-    <div class="bar-track"><div class="bar-fill ${metric}" style="width:${metricWidth(value, metric, unit)}%"></div></div>
-  `;
+  block.className = `metric ${metric === "orr" ? "response-metric" : "duration-metric"}`;
+  const width = metricWidth(value, metric, unit);
+  if (metric === "orr") {
+    const degree = Math.round((width / 100) * 360);
+    block.innerHTML = `
+      <div class="metric-label"><span>${label}</span><span>${unit || "%"}</span></div>
+      <div class="response-ring" style="--degree:${degree}deg">
+        <span>${valueText}</span>
+      </div>
+    `;
+  } else {
+    block.innerHTML = `
+      <div class="metric-label"><span>${label}</span><span>${unit || "mo"}</span></div>
+      <span class="metric-value">${valueText}</span>
+      <div class="duration-rail"><div class="duration-fill ${metric}" style="width:${width}%"></div></div>
+    `;
+  }
   return block;
 }
 
@@ -180,6 +266,7 @@ function renderCards(records) {
     const ref = REFERENCES[item.ref];
     const card = document.createElement("article");
     card.className = `evidence-card ${cancerClass(item.cancer)}`;
+    card.style.setProperty("--accent", groupColor(item));
     card.innerHTML = `
       <div class="card-topline">
         <span class="tag">${item.cancer}</span>
@@ -201,6 +288,7 @@ function renderCards(records) {
       metricBlock(item.pfsLabel || "PFS", item.pfsText, item.pfs, "pfs", item.pfsUnit),
       metricBlock(item.osLabel || "OS", item.osText, item.os, "os", item.osUnit)
     );
+    if (item.dorText) metrics.appendChild(metricBlock(item.dorLabel || "DOR", item.dorText, item.dor, "dor", item.dorUnit));
     card.appendChild(metrics);
 
     const context = document.createElement("div");
@@ -241,6 +329,7 @@ function renderTable(records) {
       <td>${item.orrText}</td>
       <td>${item.pfsLabel || "PFS"}: ${item.pfsText}</td>
       <td>${item.osLabel || "OS"}: ${item.osText}</td>
+      <td>${item.dorText ? `${item.dorLabel || "DOR"}: ${item.dorText}` : "NA"}</td>
       <td><a href="${ref.url}" target="_blank" rel="noreferrer">${ref.label}</a></td>
     `;
     evidenceTable.appendChild(row);
@@ -322,7 +411,7 @@ function renderCompareTray() {
     mini.innerHTML = `
       <strong>${item.regimen}</strong>
       <span>${item.subtype} | ${item.line}</span>
-      <span>${item.orrLabel || "ORR"} ${item.orrText} | ${item.pfsLabel || "PFS"} ${item.pfsText} | ${item.osLabel || "OS"} ${item.osText}</span>
+      <span>${item.orrLabel || "ORR"} ${item.orrText} | ${item.pfsLabel || "PFS"} ${item.pfsText} | ${item.osLabel || "OS"} ${item.osText}${item.dorText ? ` | ${item.dorLabel || "DOR"} ${item.dorText}` : ""}</span>
     `;
     compareItems.appendChild(mini);
   });
@@ -340,6 +429,7 @@ function setView(view) {
 
 function render() {
   const records = filteredRecords();
+  updateActiveScales(records);
   initializeFilters();
   updateStats(records);
   renderCards(records);
@@ -361,6 +451,7 @@ subtypeSelect.addEventListener("change", (event) => {
 });
 
 clearFilters.addEventListener("click", () => {
+  state.group = "All";
   state.cancer = "All";
   state.line = "All";
   state.evidence = "All";
