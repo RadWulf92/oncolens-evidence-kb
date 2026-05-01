@@ -46,6 +46,8 @@ const els = {
   compareTray: document.querySelector("#compareTray"),
   compareCount: document.querySelector("#compareCount"),
   compareItems: document.querySelector("#compareItems"),
+  compareSummary: document.querySelector("#compareSummary"),
+  copyCompare: document.querySelector("#copyCompare"),
   clearCompare: document.querySelector("#clearCompare")
 };
 
@@ -62,6 +64,7 @@ const SOURCE_COLORS = {
   "Prospective trial": "#2563eb",
   "External-control RWE": "#b45309",
   "Evidence synthesis": "#be123c",
+  "Evidence framework": "#6d28d9",
   Trial: "#6d28d9"
 };
 
@@ -253,6 +256,7 @@ function isRealWorld(item) {
 function sourceBucket(item) {
   if (/external[- ]control/i.test(`${item.evidence} ${item.sourceType} ${item.design}`)) return "External-control RWE";
   if (/systematic|meta-analysis|literature review/i.test(`${item.evidence} ${item.sourceType} ${item.design}`)) return "Evidence synthesis";
+  if (/translational|framework|classification/i.test(`${item.evidence} ${item.sourceType} ${item.design}`)) return "Evidence framework";
   if (isRealWorld(item)) return "Real-world";
   return "Prospective trial";
 }
@@ -312,12 +316,27 @@ function sourceColor(item) {
 
 function compareText(item) {
   const metrics = [
-    `ORR ${item.orrText || "NR"}`,
-    `${item.pfsLabel || "PFS"} ${item.pfsText || "NR"}`,
-    `${item.osLabel || "OS"} ${item.osText || "NR"}`
+    metricDisplay("ORR", item.orrText || "NR"),
+    metricDisplay(item.pfsLabel || "PFS", item.pfsText || "NR"),
+    metricDisplay(item.osLabel || "OS", item.osText || "NR")
   ];
-  if (item.dorText) metrics.push(`${item.dorLabel || "DOR"} ${item.dorText}`);
+  if (item.dorText) metrics.push(metricDisplay(item.dorLabel || "DOR", item.dorText));
   return metrics.join(" | ");
+}
+
+function isEffectEstimate(text) {
+  return /\b(HR|OR|RR)\b/i.test(String(text || ""));
+}
+
+function metricDisplay(label, text) {
+  const value = String(text || "NR").trim();
+  return value.toLowerCase().startsWith(label.toLowerCase()) ? value : `${label} ${value}`;
+}
+
+function cleanedEffectText(text, fallbackLabel) {
+  const value = String(text || "").trim();
+  if (!value) return "NR";
+  return value.replace(new RegExp(`^${fallbackLabel}\\s+`, "i"), "").replace(/^ORR\s+/i, "");
 }
 
 function chipSort(values, type = "alpha") {
@@ -480,9 +499,18 @@ function metricWidth(value, text, max) {
 }
 
 function renderOrr(item) {
+  const text = item.orrText || "NR";
+  if (isEffectEstimate(text)) {
+    return `
+      <div class="effect-tile">
+        <span>${escapeHtml(cleanedEffectText(text, "ORR"))}</span>
+        <small>ORR effect</small>
+      </div>
+    `;
+  }
+
   const value = typeof item.orr === "number" ? Math.max(0, Math.min(100, item.orr)) : null;
   const style = value === null ? "" : `style="--angle:${value * 3.6}deg;--accent:${sourceColor(item)}"`;
-  const text = item.orrText || "NR";
   return `
     <div class="orr-ring${value === null ? " no-value" : ""}" ${style}>
       <span>${escapeHtml(text)}</span>
@@ -492,6 +520,18 @@ function renderOrr(item) {
 }
 
 function metricRail(label, text, value, max, tone) {
+  if (isEffectEstimate(text)) {
+    return `
+      <div class="metric-rail ${tone} effect-rail">
+        <div class="metric-line">
+          <span>${escapeHtml(label)}</span>
+          <strong>${escapeHtml(cleanedEffectText(text, label))}</strong>
+        </div>
+        <div class="effect-track">comparative estimate</div>
+      </div>
+    `;
+  }
+
   const width = metricWidth(value, text, max);
   return `
     <div class="metric-rail ${tone}">
@@ -886,19 +926,116 @@ function renderCompareTray() {
   const selected = RECORDS.filter((item) => state.compare.has(item.id));
   els.compareTray.hidden = selected.length === 0;
   els.compareCount.textContent = `${selected.length} selected`;
-  els.compareItems.replaceChildren();
-  selected.forEach((item) => {
-    const ref = referenceFor(item);
-    const mini = document.createElement("div");
-    mini.className = "compare-mini";
-    mini.innerHTML = `
-      <strong>${escapeHtml(item.regimen)}</strong>
-      <span>${escapeHtml(item.disease)} | ${escapeHtml(item.subtype)} | ${escapeHtml(item.line)}</span>
-      <span>${escapeHtml(compareText(item))}</span>
-      <a href="${escapeHtml(ref.url)}" target="_blank" rel="noreferrer">PMID ${escapeHtml(ref.pmid || "")}</a>
-    `;
-    els.compareItems.appendChild(mini);
+  renderCompareSummary(selected);
+  renderCompareTable(selected);
+}
+
+function bestMetric(selected, metric, label) {
+  const candidates = selected.filter((item) => (metric === "orr" ? typeof item.orr === "number" : isMonthMetric(item, metric)));
+  if (!candidates.length) return `<span><strong>-</strong>${label}</span>`;
+  const best = candidates.reduce((winner, item) => (item[metric] > winner[metric] ? item : winner), candidates[0]);
+  const unit = metric === "orr" ? "%" : " mo";
+  const value = metric === "orr" ? best.orrText : best[`${metric}Text`];
+  return `<span><strong>${escapeHtml(value || `${best[metric]}${unit}`)}</strong>${escapeHtml(label)}: ${escapeHtml(best.regimen)}</span>`;
+}
+
+function renderCompareSummary(selected) {
+  if (!selected.length) {
+    els.compareSummary.innerHTML = "";
+    return;
+  }
+  const rwe = selected.filter(isRealWorld).length;
+  const trials = selected.length - rwe;
+  els.compareSummary.innerHTML = `
+    ${bestMetric(selected, "orr", "highest ORR")}
+    ${bestMetric(selected, "pfs", "longest PFS")}
+    ${bestMetric(selected, "os", "longest OS")}
+    <span><strong>${trials}/${rwe}</strong>trial/RWE mix</span>
+  `;
+}
+
+function compareMetricCell(item, metric, label) {
+  const text = metric === "orr" ? item.orrText : item[`${metric}Text`];
+  const value = item[metric];
+  const max = metric === "orr" ? 100 : activeScale[metric] || 1;
+  const width = metric === "orr" && typeof value === "number" ? value : metricWidth(value, text, max);
+  const isScaled = metric === "orr" ? typeof value === "number" && !isEffectEstimate(text) : !isEffectEstimate(text) && isMonthMetric(item, metric);
+  return `
+    <td>
+      <strong>${escapeHtml(text || "NR")}</strong>
+      ${isScaled ? `<div class="compare-bar"><i style="width:${Math.max(4, Math.min(100, width))}%"></i></div>` : `<span class="compare-effect">${escapeHtml(isEffectEstimate(text) ? cleanedEffectText(text, label) : "not scaled")}</span>`}
+    </td>
+  `;
+}
+
+function renderCompareTable(selected) {
+  if (!selected.length) {
+    els.compareItems.innerHTML = "";
+    return;
+  }
+
+  els.compareItems.innerHTML = `
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>Regimen</th>
+          <th>Context</th>
+          <th>Evidence</th>
+          <th>N</th>
+          <th>ORR</th>
+          <th>PFS</th>
+          <th>OS</th>
+          <th>DOR</th>
+          <th>Ref</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        ${selected
+          .map((item) => {
+            const ref = referenceFor(item);
+            return `
+              <tr>
+                <td><strong>${escapeHtml(item.regimen)}</strong><span>${escapeHtml(item.trial || ref.label)}</span></td>
+                <td>${escapeHtml(item.disease)}<span>${escapeHtml(item.subtype)} | ${escapeHtml(item.line)}</span></td>
+                <td>${escapeHtml(sourceBucket(item))}<span>${escapeHtml(item.design || item.sourceType)}</span></td>
+                <td>${escapeHtml(item.n)}</td>
+                ${compareMetricCell(item, "orr", "ORR")}
+                ${compareMetricCell(item, "pfs", item.pfsLabel || "PFS")}
+                ${compareMetricCell(item, "os", item.osLabel || "OS")}
+                ${compareMetricCell(item, "dor", item.dorLabel || "DOR")}
+                <td><a href="${escapeHtml(ref.url)}" target="_blank" rel="noreferrer">PMID ${escapeHtml(ref.pmid || "")}</a></td>
+                <td><button class="remove-compare" type="button" data-id="${escapeHtml(item.id)}">Remove</button></td>
+              </tr>
+            `;
+          })
+          .join("")}
+      </tbody>
+    </table>
+  `;
+
+  els.compareItems.querySelectorAll(".remove-compare").forEach((button) => {
+    button.addEventListener("click", () => toggleCompare(button.dataset.id));
   });
+}
+
+function compareClipboardText() {
+  const selected = RECORDS.filter((item) => state.compare.has(item.id));
+  return selected
+    .map((item) => {
+      const ref = referenceFor(item);
+      return [
+        item.regimen,
+        item.disease,
+        item.subtype,
+        item.line,
+        sourceBucket(item),
+        `N=${item.n}`,
+        compareText(item),
+        `PMID ${ref.pmid}`
+      ].join("\t");
+    })
+    .join("\n");
 }
 
 function setView(view) {
@@ -968,6 +1105,24 @@ els.clearCompare.addEventListener("click", () => {
   state.compare.clear();
   render();
 });
+
+if (els.copyCompare) {
+  els.copyCompare.addEventListener("click", async () => {
+    const text = compareClipboardText();
+    try {
+      await navigator.clipboard.writeText(text);
+      els.copyCompare.textContent = "Copied";
+      window.setTimeout(() => {
+        els.copyCompare.textContent = "Copy";
+      }, 1200);
+    } catch {
+      els.copyCompare.textContent = "Copy failed";
+      window.setTimeout(() => {
+        els.copyCompare.textContent = "Copy";
+      }, 1200);
+    }
+  });
+}
 
 Object.entries(viewButtons).forEach(([view, button]) => {
   button.addEventListener("click", () => {

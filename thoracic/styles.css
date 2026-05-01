@@ -368,6 +368,10 @@ a:hover {
   border-top-color: var(--rose);
 }
 
+.evidence-card.evidence-framework {
+  border-top-color: var(--violet);
+}
+
 .card-head {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 92px;
@@ -435,6 +439,10 @@ a:hover {
 .orr-ring span {
   font-size: 1.1rem;
   font-weight: 800;
+  max-width: 58px;
+  overflow-wrap: anywhere;
+  text-align: center;
+  line-height: 1.05;
 }
 
 .orr-ring small {
@@ -442,6 +450,34 @@ a:hover {
   font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.06em;
+}
+
+.effect-tile {
+  display: grid;
+  align-content: center;
+  gap: 5px;
+  width: 96px;
+  min-height: 78px;
+  padding: 10px;
+  border: 1px solid #fed7aa;
+  border-left: 4px solid var(--amber);
+  border-radius: 8px;
+  background: #fff7ed;
+}
+
+.effect-tile span {
+  color: #7c2d12;
+  font-size: 1rem;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.effect-tile small {
+  color: #9a3412;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .metric-stack {
@@ -474,6 +510,18 @@ a:hover {
   height: 100%;
   border-radius: inherit;
   background: var(--blue);
+}
+
+.effect-track {
+  margin-top: 5px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: #fff7ed;
+  color: #9a3412;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .metric-rail.os .rail-track i {
@@ -778,6 +826,10 @@ a:hover {
   border-left-color: var(--rose);
 }
 
+.sequence-item.evidence-framework {
+  border-left-color: var(--violet);
+}
+
 .sequence-item span {
   color: var(--muted);
   font-weight: 800;
@@ -935,8 +987,8 @@ td span {
   right: 22px;
   bottom: 22px;
   z-index: 10;
-  width: min(720px, calc(100vw - 44px));
-  max-height: 50vh;
+  width: min(1180px, calc(100vw - 44px));
+  max-height: 62vh;
   overflow: auto;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -948,7 +1000,7 @@ td span {
   position: sticky;
   top: 0;
   display: grid;
-  grid-template-columns: 1fr auto auto;
+  grid-template-columns: 1fr auto auto auto;
   gap: 10px;
   align-items: center;
   padding: 12px;
@@ -967,6 +1019,33 @@ td span {
   padding: 12px;
 }
 
+.compare-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 12px 12px 0;
+}
+
+.compare-summary span {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f8fafc;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.compare-summary strong {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 0.95rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .compare-mini {
   display: grid;
   gap: 4px;
@@ -978,6 +1057,51 @@ td span {
 .compare-mini span {
   color: var(--muted);
   font-size: 0.84rem;
+}
+
+.compare-table {
+  min-width: 1060px;
+}
+
+.compare-table td strong,
+.compare-table td span {
+  display: block;
+}
+
+.compare-table td span {
+  margin-top: 3px;
+}
+
+.compare-bar {
+  width: 100%;
+  height: 7px;
+  margin-top: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e8edf5;
+}
+
+.compare-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--teal);
+}
+
+.compare-effect {
+  color: #9a3412;
+  font-weight: 800;
+}
+
+.remove-compare {
+  min-height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--ink);
+  padding: 0 9px;
+  font-size: 0.8rem;
+  font-weight: 800;
 }
 
 @media (max-width: 1120px) {
@@ -1024,6 +1148,10 @@ td span {
   }
 
   .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .compare-summary {
     grid-template-columns: 1fr;
   }
 }
