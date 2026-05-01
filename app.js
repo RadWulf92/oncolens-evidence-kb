@@ -45,6 +45,43 @@ function unique(values) {
   return [...new Set(values)].sort((a, b) => a.localeCompare(b));
 }
 
+function escapeAttr(value) {
+  return String(value || "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function regulatoryStatus(item) {
+  if (typeof getRegulatoryStatus === "function") return getRegulatoryStatus(item);
+  return {
+    agencies: [],
+    checkedLabel: "not checked",
+    note: "Regulatory layer is not loaded.",
+    sources: {}
+  };
+}
+
+function renderRegulatoryBadges(item) {
+  const status = regulatoryStatus(item);
+  const title = escapeAttr(`${status.note} Checked ${status.checkedLabel}.`);
+  if (!status.agencies.length) {
+    return `<span class="reg-none" title="${title}">Checked: no FDA/EMA/NICE</span>`;
+  }
+
+  return `
+    <span class="reg-badges" aria-label="Regulatory badges">
+      ${status.agencies
+        .map((agency) => {
+          const url = status.sources[agency] || "#";
+          return `<a class="reg-badge ${agency.toLowerCase()}" href="${url}" target="_blank" rel="noreferrer" title="${title}">${agency}</a>`;
+        })
+        .join("")}
+    </span>
+  `;
+}
+
 function makeChip(label, value, active, onClick) {
   const button = document.createElement("button");
   button.className = `chip${active ? " active" : ""}`;
@@ -111,6 +148,7 @@ function syncSubtypeOptions() {
 function filteredRecords() {
   const search = state.search.trim().toLowerCase();
   return EVIDENCE.filter((item) => {
+    const regulatory = regulatoryStatus(item);
     const haystack = [
       item.cancer,
       item.disease,
@@ -121,6 +159,8 @@ function filteredRecords() {
       item.trial,
       item.population,
       item.note,
+      regulatory.agencies.join(" "),
+      regulatory.note,
       REFERENCES[item.ref]?.label || ""
     ]
       .join(" ")
@@ -274,6 +314,7 @@ function renderCards(records) {
         <span class="tag soft">${item.line}</span>
         <span class="tag soft">${item.evidence}</span>
         ${item.status ? `<span class="tag status">${item.status}</span>` : ""}
+        ${renderRegulatoryBadges(item)}
       </div>
       <div class="card-title">
         <h3>${item.regimen}</h3>
@@ -330,6 +371,7 @@ function renderTable(records) {
       <td>${item.pfsLabel || "PFS"}: ${item.pfsText}</td>
       <td>${item.osLabel || "OS"}: ${item.osText}</td>
       <td>${item.dorText ? `${item.dorLabel || "DOR"}: ${item.dorText}` : "NA"}</td>
+      <td>${renderRegulatoryBadges(item)}</td>
       <td><a href="${ref.url}" target="_blank" rel="noreferrer">${ref.label}</a></td>
     `;
     evidenceTable.appendChild(row);

@@ -336,6 +336,51 @@ a {
   color: #0f766e;
 }
 
+.reg-badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.reg-badge,
+.reg-none {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  border-radius: 999px;
+  padding: 3px 8px;
+  font-size: 0.72rem;
+  font-weight: 850;
+  line-height: 1.1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.reg-badge.fda {
+  border: 1px solid #bfdbfe;
+  background: #dbeafe;
+  color: #1e3a8a;
+}
+
+.reg-badge.ema {
+  border: 1px solid #ddd6fe;
+  background: #ede9fe;
+  color: #5b21b6;
+}
+
+.reg-badge.nice {
+  border: 1px solid #bbf7d0;
+  background: #dcfce7;
+  color: #166534;
+}
+
+.reg-none {
+  border: 1px dashed #cbd5e1;
+  background: #f8fafc;
+  color: #64748b;
+}
+
 .card-title {
   display: grid;
   gap: 4px;
@@ -490,7 +535,7 @@ a {
 
 table {
   width: 100%;
-  min-width: 1180px;
+  min-width: 1300px;
   border-collapse: collapse;
 }
 

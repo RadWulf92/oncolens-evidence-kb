@@ -9,6 +9,7 @@ Open `index.html` in a browser. No build step is required.
 ## Edit The Dataset
 
 Evidence records live in `data.js`, `data-extra.js`, and the pan-solid-tumour expansion file `data-solid.js`. PubMed-specific reference links are enforced in `pubmed-overrides.js`.
+FDA, EMA, and NICE approval badges live in `regulatory.js` and were checked against official agency/HTA sources on 1 May 2026.
 
 Each record includes:
 
@@ -18,6 +19,7 @@ Each record includes:
 - `orrText`, `pfsText`, and `osText` for exact display text
 - `ref`, which points to a keyed entry in `REFERENCES`
 - `note`, for caveats such as immature OS, single-arm data, or subgroup context
+- an optional regulatory badge layer keyed by record `id`
 
 Use `null` for numeric endpoints that are not reached, not estimable, not applicable, or not reported.
 
