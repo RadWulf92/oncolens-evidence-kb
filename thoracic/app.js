@@ -76,6 +76,12 @@ const DISEASE_ORDER = [
   "Thoracic NET"
 ];
 
+const FIXED_METRIC_SCALES = {
+  pfs: 48,
+  os: 72,
+  dor: 48
+};
+
 function isThoracicTrial(item) {
   const cancer = String(item.cancer || "").toLowerCase();
   return cancer === "lung" || cancer === "mesothelioma";
@@ -246,8 +252,6 @@ const RECORDS = deDuplicate([...TRIAL_RECORDS, ...REAL_WORLD_RECORDS]);
 
 window.THORACIC_ATLAS_RECORDS = RECORDS;
 window.THORACIC_ATLAS_REFERENCES = ALL_REFERENCES;
-
-let activeScale = { pfs: 1, os: 1, dor: 1 };
 
 function isRealWorld(item) {
   return /real-world|retrospective|observational|registry|post-marketing|expanded-access|compassionate-use|external[- ]control/i.test(`${item.evidence} ${item.sourceType} ${item.design}`);
@@ -470,21 +474,6 @@ function pathwayCompare(a, b) {
   );
 }
 
-function updateActiveScale(records) {
-  const metricMax = (metric) => {
-    const values = records
-      .filter((item) => isMonthMetric(item, metric))
-      .map((item) => item[metric])
-      .filter((value) => value > 0);
-    return values.length ? Math.max(...values, 1) : 1;
-  };
-  activeScale = {
-    pfs: metricMax("pfs"),
-    os: metricMax("os"),
-    dor: metricMax("dor")
-  };
-}
-
 function isMonthMetric(item, metric) {
   const value = item[metric];
   const text = item[`${metric}Text`];
@@ -492,10 +481,27 @@ function isMonthMetric(item, metric) {
   return typeof value === "number" && unit !== "%" && !String(text || "").includes("%");
 }
 
+function isPercentMetric(item, metric) {
+  const value = item[metric];
+  const text = item[`${metric}Text`];
+  const unit = item[`${metric}Unit`];
+  return typeof value === "number" && (unit === "%" || String(text || "").includes("%"));
+}
+
 function metricWidth(value, text, max) {
   if (typeof value !== "number" || value <= 0) return 0;
   if (String(text || "").includes("%")) return Math.min(100, value);
   return Math.max(4, Math.min(100, (value / Math.max(max, 1)) * 100));
+}
+
+function metricScale(item, metric) {
+  if (!item || isPercentMetric(item, metric)) return 100;
+  return FIXED_METRIC_SCALES[metric] || 24;
+}
+
+function metricScaleHint(item, metric) {
+  if (!item || isPercentMetric(item, metric)) return "100% scale";
+  return `${metricScale(item, metric)} mo scale`;
 }
 
 function renderOrr(item) {
@@ -519,12 +525,12 @@ function renderOrr(item) {
   `;
 }
 
-function metricRail(label, text, value, max, tone) {
+function metricRail(label, text, value, max, tone, scaleHint) {
   if (isEffectEstimate(text)) {
     return `
       <div class="metric-rail ${tone} effect-rail">
         <div class="metric-line">
-          <span>${escapeHtml(label)}</span>
+          <span>${escapeHtml(label)}<small>effect</small></span>
           <strong>${escapeHtml(cleanedEffectText(text, label))}</strong>
         </div>
         <div class="effect-track">comparative estimate</div>
@@ -536,7 +542,7 @@ function metricRail(label, text, value, max, tone) {
   return `
     <div class="metric-rail ${tone}">
       <div class="metric-line">
-        <span>${escapeHtml(label)}</span>
+        <span>${escapeHtml(label)}<small>${escapeHtml(scaleHint || "")}</small></span>
         <strong>${escapeHtml(text || "NR")}</strong>
       </div>
       <div class="rail-track"><i style="width:${width}%"></i></div>
@@ -571,9 +577,9 @@ function renderCards(records) {
       </div>
 
       <div class="metric-stack">
-        ${metricRail(item.pfsLabel || "PFS", item.pfsText, item.pfs, activeScale.pfs, "pfs")}
-        ${metricRail(item.osLabel || "OS", item.osText, item.os, activeScale.os, "os")}
-        ${item.dorText ? metricRail(item.dorLabel || "DOR", item.dorText, item.dor, activeScale.dor, "dor") : ""}
+        ${metricRail(item.pfsLabel || "PFS", item.pfsText, item.pfs, metricScale(item, "pfs"), "pfs", metricScaleHint(item, "pfs"))}
+        ${metricRail(item.osLabel || "OS", item.osText, item.os, metricScale(item, "os"), "os", metricScaleHint(item, "os"))}
+        ${item.dorText ? metricRail(item.dorLabel || "DOR", item.dorText, item.dor, metricScale(item, "dor"), "dor", metricScaleHint(item, "dor")) : ""}
       </div>
 
       <dl class="study-meta">
@@ -957,9 +963,9 @@ function renderCompareSummary(selected) {
 function compareMetricCell(item, metric, label) {
   const text = metric === "orr" ? item.orrText : item[`${metric}Text`];
   const value = item[metric];
-  const max = metric === "orr" ? 100 : activeScale[metric] || 1;
+  const max = metric === "orr" ? 100 : metricScale(item, metric);
   const width = metric === "orr" && typeof value === "number" ? value : metricWidth(value, text, max);
-  const isScaled = metric === "orr" ? typeof value === "number" && !isEffectEstimate(text) : !isEffectEstimate(text) && isMonthMetric(item, metric);
+  const isScaled = !isEffectEstimate(text) && typeof value === "number" && (metric === "orr" || isMonthMetric(item, metric) || isPercentMetric(item, metric));
   return `
     <td>
       <strong>${escapeHtml(text || "NR")}</strong>
@@ -1053,7 +1059,6 @@ function setView(view) {
 function render() {
   initializeFilters();
   const records = filteredRecords();
-  updateActiveScale(records);
   updateStats(records);
   renderCards(records);
   renderTable(records);

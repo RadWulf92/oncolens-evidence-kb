@@ -493,6 +493,19 @@ a:hover {
   font-size: 0.84rem;
 }
 
+.metric-line > span {
+  display: inline-grid;
+  gap: 1px;
+}
+
+.metric-line small {
+  color: #94a3b8;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
 .metric-line strong {
   color: var(--ink);
 }
