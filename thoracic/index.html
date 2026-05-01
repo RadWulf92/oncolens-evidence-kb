@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Thoracic Evidence Atlas | OncoLens</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="side-panel" aria-label="Evidence filters">
+        <div class="brand-block">
+          <div class="brand-mark">TH</div>
+          <div>
+            <h1>Thoracic Atlas</h1>
+            <p>Trials plus real-world evidence by setting, subgroup, and line</p>
+          </div>
+        </div>
+
+        <a class="root-link" href="../">Open trials-only atlas</a>
+
+        <label class="search-box">
+          <span>Search</span>
+          <input id="searchInput" type="search" placeholder="SCLC rechallenge, EGFR ex20, PACIFIC-R..." />
+        </label>
+
+        <section class="filter-section">
+          <h2>Disease</h2>
+          <div id="diseaseFilters" class="chip-row" aria-label="Disease filters"></div>
+        </section>
+
+        <section class="filter-section">
+          <h2>Setting</h2>
+          <div id="settingFilters" class="chip-row" aria-label="Setting filters"></div>
+        </section>
+
+        <section class="filter-section">
+          <h2>Line</h2>
+          <div id="lineFilters" class="chip-row" aria-label="Line filters"></div>
+        </section>
+
+        <section class="filter-section">
+          <h2>Evidence type</h2>
+          <div id="sourceFilters" class="chip-row" aria-label="Evidence type filters"></div>
+        </section>
+
+        <section class="filter-section">
+          <h2>Treatment class</h2>
+          <div id="classFilters" class="chip-row" aria-label="Treatment class filters"></div>
+        </section>
+
+        <section class="filter-section">
+          <h2>Subtype</h2>
+          <select id="subtypeSelect" aria-label="Subtype filter"></select>
+        </section>
+
+        <section class="filter-section">
+          <h2>Biomarker or histology</h2>
+          <select id="biomarkerSelect" aria-label="Biomarker filter"></select>
+        </section>
+
+        <section class="filter-section">
+          <h2>Sort</h2>
+          <select id="sortSelect" aria-label="Sort records">
+            <option value="pathway">Disease pathway</option>
+            <option value="pfs">Longest PFS</option>
+            <option value="orr">Highest ORR</option>
+            <option value="recent">Newest PMID</option>
+          </select>
+        </section>
+
+        <button id="clearFilters" class="ghost-button" type="button">Clear filters</button>
+
+        <div class="small-note">
+          Educational evidence browser only. Real-world cohorts are heterogeneous and should not be read as cross-trial comparisons.
+        </div>
+      </aside>
+
+      <main class="main-panel">
+        <header class="top-band">
+          <div>
+            <p class="eyebrow">Separate thoracic real-world atlas</p>
+            <h2>Thoracic malignancy evidence, with the messy parts visible.</h2>
+            <p>
+              NSCLC, SCLC, mesothelioma, thymic tumours, and thoracic neuroendocrine disease.
+              Built for quick lookup, sequence review, RWE-vs-trial triangulation, and PubMed-first source checking.
+            </p>
+          </div>
+          <div class="meta-strip">
+            <span id="checkedDate">Checked 2026-05-01</span>
+            <span>PubMed-linked references</span>
+            <span>Separate from trials-only app</span>
+          </div>
+        </header>
+
+        <nav class="view-tabs" aria-label="Evidence tools">
+          <button id="cardsViewButton" class="view-button active" type="button">Cards</button>
+          <button id="labViewButton" class="view-button" type="button">Evidence lab</button>
+          <button id="sequenceViewButton" class="view-button" type="button">Sequence lens</button>
+          <button id="matrixViewButton" class="view-button" type="button">Coverage matrix</button>
+          <button id="tableViewButton" class="view-button" type="button">Table</button>
+        </nav>
+
+        <section class="stats-grid" aria-label="Summary statistics">
+          <article>
+            <span id="entryCount">0</span>
+            <p>matching records</p>
+          </article>
+          <article>
+            <span id="rweCount">0</span>
+            <p>real-world records</p>
+          </article>
+          <article>
+            <span id="subtypeCount">0</span>
+            <p>visible subgroups</p>
+          </article>
+          <article>
+            <span id="referenceCount">0</span>
+            <p>PubMed references</p>
+          </article>
+          <article>
+            <span id="bestPfs">-</span>
+            <p>longest median PFS shown</p>
+          </article>
+        </section>
+
+        <section class="tool-notes">
+          <div>
+            <strong>Visual read</strong>
+            <span>ORR is a response ring. PFS, OS, and DOR are time rails scaled in months, while NR/NE/percent endpoints remain text-labelled.</span>
+          </div>
+          <div>
+            <strong>Evidence read</strong>
+            <span>Use the lab for RWE-vs-trial bridges, the sequence lens for treatment pathways, and the matrix to find where evidence is thin.</span>
+          </div>
+        </section>
+
+        <section id="cardsView" class="cards-grid" aria-live="polite"></section>
+
+        <section id="labView" class="lab-view hidden" aria-live="polite">
+          <div class="lab-layout">
+            <article class="lab-panel chart-panel">
+              <div class="section-heading">
+                <div>
+                  <h3>ORR vs PFS Study Space</h3>
+                  <p>Point size tracks sample size when available; colour tracks evidence type.</p>
+                </div>
+              </div>
+              <div id="scatterLegend" class="legend-row"></div>
+              <svg id="evidenceScatter" class="scatter" role="img" aria-label="Scatter plot of ORR versus PFS"></svg>
+            </article>
+
+            <article class="lab-panel">
+              <div class="section-heading">
+                <div>
+                  <h3>RWE-Trial Bridges</h3>
+                  <p>Settings where a real-world cohort can be read alongside a prospective benchmark.</p>
+                </div>
+              </div>
+              <div id="bridgePanel" class="bridge-list"></div>
+            </article>
+          </div>
+
+          <div id="signalPanel" class="signal-grid"></div>
+        </section>
+
+        <section id="sequenceView" class="sequence-view hidden" aria-live="polite">
+          <div class="section-heading">
+            <div>
+              <h3>Sequence Lens</h3>
+              <p>Grouped by disease, subgroup, and setting; records are ordered by line of therapy.</p>
+            </div>
+          </div>
+          <div id="sequenceBoard" class="sequence-board"></div>
+        </section>
+
+        <section id="matrixView" class="matrix-view hidden" aria-live="polite">
+          <div class="section-heading">
+            <div>
+              <h3>Coverage Matrix</h3>
+              <p>Each cell shows how much trial and real-world evidence is visible for a subgroup-line pair.</p>
+            </div>
+          </div>
+          <div id="matrixBoard" class="matrix-board"></div>
+        </section>
+
+        <section id="tableView" class="table-wrap hidden" aria-live="polite">
+          <table>
+            <thead>
+              <tr>
+                <th>Disease</th>
+                <th>Subtype</th>
+                <th>Setting</th>
+                <th>Line</th>
+                <th>Regimen</th>
+                <th>Source</th>
+                <th>N</th>
+                <th>ORR</th>
+                <th>PFS</th>
+                <th>OS</th>
+                <th>DOR</th>
+                <th>PubMed</th>
+              </tr>
+            </thead>
+            <tbody id="evidenceTable"></tbody>
+          </table>
+        </section>
+
+        <section class="references-panel">
+          <div class="section-heading">
+            <div>
+              <h3>Reference Library</h3>
+              <p>Only references represented in the current filtered view are shown.</p>
+            </div>
+          </div>
+          <div id="referenceList" class="reference-list"></div>
+        </section>
+      </main>
+    </div>
+
+    <aside id="compareTray" class="compare-tray" hidden>
+      <div class="compare-header">
+        <strong>Compare</strong>
+        <span id="compareCount">0 selected</span>
+        <button id="clearCompare" type="button">Clear</button>
+      </div>
+      <div id="compareItems" class="compare-items"></div>
+    </aside>
+
+    <script src="../data.js"></script>
+    <script src="../data-extra.js"></script>
+    <script src="../data-solid.js"></script>
+    <script src="../pubmed-overrides.js"></script>
+    <script src="thoracic-rwe.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
