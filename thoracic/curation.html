@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Thoracic Atlas Curation</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="curation-page">
+    <main class="curation-shell">
+      <header class="curation-header">
+        <div>
+          <p class="eyebrow">Maintainer workspace</p>
+          <h1>Trial Curation</h1>
+          <p>Generate small PubMed-linked patches for <code>trial-curation.js</code>.</p>
+        </div>
+        <a class="root-link" href="index.html">Back to atlas</a>
+      </header>
+
+      <section class="curation-grid">
+        <article class="curation-panel">
+          <label class="search-box compact">
+            <span>Find record</span>
+            <input id="recordSearch" type="search" placeholder="IMpower110, EGFR uncommon, mesothelioma..." />
+          </label>
+          <select id="recordSelect" size="14" aria-label="Evidence records"></select>
+        </article>
+
+        <article class="curation-panel editor-panel">
+          <div class="form-grid">
+            <label>
+              <span>Record ID</span>
+              <input id="recordId" type="text" />
+            </label>
+            <label>
+              <span>Primary ref key</span>
+              <input id="refKey" type="text" />
+            </label>
+            <label>
+              <span>All ref keys</span>
+              <input id="refs" type="text" placeholder="key1, key2" />
+            </label>
+            <label>
+              <span>New PMID</span>
+              <input id="pmid" type="text" />
+            </label>
+            <label>
+              <span>New ref label</span>
+              <input id="refLabel" type="text" />
+            </label>
+            <label>
+              <span>New ref type</span>
+              <input id="refType" type="text" placeholder="Phase III update" />
+            </label>
+            <label>
+              <span>ORR value</span>
+              <input id="orr" type="number" step="0.1" />
+            </label>
+            <label>
+              <span>ORR text</span>
+              <input id="orrText" type="text" />
+            </label>
+            <label>
+              <span>PFS value</span>
+              <input id="pfs" type="number" step="0.1" />
+            </label>
+            <label>
+              <span>PFS text</span>
+              <input id="pfsText" type="text" />
+            </label>
+            <label>
+              <span>PFS label</span>
+              <input id="pfsLabel" type="text" placeholder="PFS" />
+            </label>
+            <label>
+              <span>PFS unit</span>
+              <input id="pfsUnit" type="text" placeholder="mo or %" />
+            </label>
+            <label>
+              <span>OS value</span>
+              <input id="os" type="number" step="0.1" />
+            </label>
+            <label>
+              <span>OS text</span>
+              <input id="osText" type="text" />
+            </label>
+            <label>
+              <span>DOR value</span>
+              <input id="dor" type="number" step="0.1" />
+            </label>
+            <label>
+              <span>DOR text</span>
+              <input id="dorText" type="text" />
+            </label>
+            <label>
+              <span>DOR label</span>
+              <input id="dorLabel" type="text" placeholder="DOR" />
+            </label>
+            <label>
+              <span>DOR unit</span>
+              <input id="dorUnit" type="text" placeholder="mo or %" />
+            </label>
+          </div>
+
+          <label class="wide-label">
+            <span>Record note</span>
+            <textarea id="recordNote" rows="4"></textarea>
+          </label>
+          <label class="wide-label">
+            <span>New ref note</span>
+            <textarea id="refNote" rows="3"></textarea>
+          </label>
+
+          <div class="curation-actions">
+            <button id="loadSelected" type="button">Load</button>
+            <button id="buildPatch" type="button">Build Patch</button>
+            <button id="copyPatch" type="button">Copy</button>
+            <a id="pubmedLink" href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noreferrer">PubMed</a>
+          </div>
+        </article>
+      </section>
+
+      <section class="curation-output">
+        <article>
+          <h2>Current Record</h2>
+          <pre id="currentRecord"></pre>
+        </article>
+        <article>
+          <h2>Patch Snippet</h2>
+          <textarea id="patchOutput" spellcheck="false"></textarea>
+        </article>
+      </section>
+    </main>
+
+    <script src="../data.js"></script>
+    <script src="../data-extra.js"></script>
+    <script src="../data-solid.js"></script>
+    <script src="../pubmed-overrides.js"></script>
+    <script src="thoracic-rwe.js"></script>
+    <script src="trial-curation.js"></script>
+    <script src="curation.js"></script>
+  </body>
+</html>

@@ -2,8 +2,19 @@ const PARENT_EVIDENCE = typeof EVIDENCE !== "undefined" ? EVIDENCE : [];
 const RWE_EVIDENCE = typeof THORACIC_RWE !== "undefined" ? THORACIC_RWE : [];
 const BASE_REFERENCES = typeof REFERENCES !== "undefined" ? REFERENCES : {};
 const RWE_REFERENCES = typeof THORACIC_REFERENCES !== "undefined" ? THORACIC_REFERENCES : {};
-const ALL_REFERENCES = { ...BASE_REFERENCES, ...RWE_REFERENCES };
-const CHECKED_DATE = typeof THORACIC_RWE_CHECKED !== "undefined" ? THORACIC_RWE_CHECKED : "2026-05-01";
+const CURATION_REFERENCES = typeof THORACIC_REFERENCE_ADDITIONS !== "undefined" ? THORACIC_REFERENCE_ADDITIONS : {};
+const CURATION_REFERENCE_PATCHES = typeof THORACIC_REFERENCE_PATCHES !== "undefined" ? THORACIC_REFERENCE_PATCHES : {};
+const RECORD_PATCHES = typeof THORACIC_RECORD_PATCHES !== "undefined" ? THORACIC_RECORD_PATCHES : {};
+const CURATION_RECORDS = typeof THORACIC_RECORD_ADDITIONS !== "undefined" ? THORACIC_RECORD_ADDITIONS : [];
+const ALL_REFERENCES = { ...BASE_REFERENCES, ...RWE_REFERENCES, ...CURATION_REFERENCES };
+Object.entries(CURATION_REFERENCE_PATCHES).forEach(([key, patch]) => {
+  ALL_REFERENCES[key] = { ...(ALL_REFERENCES[key] || {}), ...patch };
+});
+const CHECKED_DATE = typeof THORACIC_CURATION_CHECKED !== "undefined"
+  ? THORACIC_CURATION_CHECKED
+  : typeof THORACIC_RWE_CHECKED !== "undefined"
+    ? THORACIC_RWE_CHECKED
+    : "2026-05-01";
 
 const state = {
   disease: "All",
@@ -31,17 +42,10 @@ const els = {
   searchInput: document.querySelector("#searchInput"),
   clearFilters: document.querySelector("#clearFilters"),
   cardsView: document.querySelector("#cardsView"),
-  labView: document.querySelector("#labView"),
   sequenceView: document.querySelector("#sequenceView"),
-  matrixView: document.querySelector("#matrixView"),
   tableView: document.querySelector("#tableView"),
   evidenceTable: document.querySelector("#evidenceTable"),
-  evidenceScatter: document.querySelector("#evidenceScatter"),
-  scatterLegend: document.querySelector("#scatterLegend"),
-  bridgePanel: document.querySelector("#bridgePanel"),
-  signalPanel: document.querySelector("#signalPanel"),
   sequenceBoard: document.querySelector("#sequenceBoard"),
-  matrixBoard: document.querySelector("#matrixBoard"),
   referenceList: document.querySelector("#referenceList"),
   compareTray: document.querySelector("#compareTray"),
   compareCount: document.querySelector("#compareCount"),
@@ -53,9 +57,7 @@ const els = {
 
 const viewButtons = {
   cards: document.querySelector("#cardsViewButton"),
-  lab: document.querySelector("#labViewButton"),
   sequence: document.querySelector("#sequenceViewButton"),
-  matrix: document.querySelector("#matrixViewButton"),
   table: document.querySelector("#tableViewButton")
 };
 
@@ -97,10 +99,6 @@ function escapeHtml(value) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
-}
-
-function escapeSvg(value) {
-  return escapeHtml(value).replace(/'/g, "&apos;");
 }
 
 function slugify(value) {
@@ -214,8 +212,9 @@ function formatPercent(value) {
 }
 
 function normalizeRecord(item, origin, index) {
-  const record = { ...item };
-  record.id = record.id || `${origin}-${index}`;
+  const baseId = item.id || `${origin}-${index}`;
+  const patch = RECORD_PATCHES[baseId] || {};
+  const record = { ...item, id: baseId, ...patch };
   record.disease = inferDisease(record);
   record.setting = record.setting || inferSetting(record);
   record.sourceType = normalizeSourceType(record, origin);
@@ -232,8 +231,13 @@ function normalizeRecord(item, origin, index) {
   record.osLabel = record.osLabel || "OS";
   record.dorLabel = record.dorLabel || "DOR";
   record.bridgeKey = inferBridge(record);
-  const ref = ALL_REFERENCES[record.ref] || {};
-  record.searchBlob = `${textBlob(record)} ${ref.label || ""} ${ref.pmid || ""}`.toLowerCase();
+  const refText = referenceKeysFor(record)
+    .map((key) => {
+      const ref = ALL_REFERENCES[key] || {};
+      return `${ref.label || ""} ${ref.pmid || ""}`;
+    })
+    .join(" ");
+  record.searchBlob = `${textBlob(record)} ${refText}`.toLowerCase();
   return record;
 }
 
@@ -246,9 +250,10 @@ function deDuplicate(records) {
   });
 }
 
-const TRIAL_RECORDS = PARENT_EVIDENCE.filter(isThoracicTrial).map((item, index) => normalizeRecord(item, "trial", index));
 const REAL_WORLD_RECORDS = RWE_EVIDENCE.map((item, index) => normalizeRecord(item, "rwe", index));
-const RECORDS = deDuplicate([...REAL_WORLD_RECORDS, ...TRIAL_RECORDS]);
+const CURATED_RECORDS = CURATION_RECORDS.map((item, index) => normalizeRecord(item, "curated", index));
+const TRIAL_RECORDS = PARENT_EVIDENCE.filter(isThoracicTrial).map((item, index) => normalizeRecord(item, "trial", index));
+const RECORDS = deDuplicate([...REAL_WORLD_RECORDS, ...CURATED_RECORDS, ...TRIAL_RECORDS]);
 
 window.THORACIC_ATLAS_RECORDS = RECORDS;
 window.THORACIC_ATLAS_REFERENCES = ALL_REFERENCES;
@@ -294,14 +299,39 @@ function diseaseRank(disease) {
   return idx === -1 ? 50 : idx;
 }
 
-function numberFromN(value) {
-  const matches = String(value ?? "").match(/\d+/g);
-  if (!matches) return 0;
-  return matches.map(Number).reduce((sum, current) => sum + current, 0);
+function referenceKeysFor(item) {
+  const keys = [];
+  const addKey = (key) => {
+    if (key && ALL_REFERENCES[key] && !keys.includes(key)) keys.push(key);
+  };
+  if (Array.isArray(item.refs)) item.refs.forEach(addKey);
+  addKey(item.ref);
+  return keys;
+}
+
+function pubmedLinksFor(item) {
+  const keys = referenceKeysFor(item);
+  if (!keys.length) {
+    const ref = referenceFor(item);
+    return `<a href="${escapeHtml(ref.url)}" target="_blank" rel="noreferrer">PubMed ${escapeHtml(ref.pmid || "")}</a>`;
+  }
+  return keys
+    .map((key) => {
+      const ref = ALL_REFERENCES[key];
+      return `<a href="${escapeHtml(ref.url)}" target="_blank" rel="noreferrer">PubMed ${escapeHtml(ref.pmid || "")}</a>`;
+    })
+    .join("");
+}
+
+function pubmedTextFor(item) {
+  const pmids = referenceKeysFor(item).map((key) => ALL_REFERENCES[key]?.pmid).filter(Boolean);
+  const ref = referenceFor(item);
+  return pmids.length ? pmids.join(", ") : ref.pmid || "";
 }
 
 function referenceFor(item) {
-  return ALL_REFERENCES[item.ref] || {
+  const key = referenceKeysFor(item)[0] || item.ref;
+  return ALL_REFERENCES[key] || {
     label: item.trial || "Reference",
     pmid: "",
     type: item.design || item.sourceType,
@@ -614,7 +644,7 @@ function renderCards(records) {
       <p class="note">${escapeHtml(item.note || "")}</p>
 
       <div class="card-actions">
-        <a href="${escapeHtml(ref.url)}" target="_blank" rel="noreferrer">PubMed ${escapeHtml(ref.pmid || "")}</a>
+        <div class="pubmed-links">${pubmedLinksFor(item)}</div>
         <button class="compare-button${selected ? " active" : ""}" type="button" data-id="${escapeHtml(item.id)}">${selected ? "Selected" : "Compare"}</button>
       </div>
     `;
@@ -640,170 +670,10 @@ function renderTable(records) {
       <td>${escapeHtml(item.pfsText || "NR")}</td>
       <td>${escapeHtml(item.osText || "NR")}</td>
       <td>${escapeHtml(item.dorText || "NR")}</td>
-      <td><a href="${escapeHtml(ref.url)}" target="_blank" rel="noreferrer">PMID ${escapeHtml(ref.pmid || "")}</a></td>
+      <td><div class="pubmed-links table-links">${pubmedLinksFor(item)}</div></td>
     `;
     els.evidenceTable.appendChild(row);
   });
-}
-
-function renderScatter(records) {
-  const points = records.filter((item) => typeof item.orr === "number" && isMonthMetric(item, "pfs"));
-  const width = 780;
-  const height = 430;
-  const pad = 58;
-  const plotW = width - pad * 2;
-  const plotH = height - pad * 2;
-  const pfsMax = Math.max(12, ...points.map((item) => item.pfs || 0));
-  const xFor = (orr) => pad + (Math.max(0, Math.min(100, orr)) / 100) * plotW;
-  const yFor = (pfs) => height - pad - (Math.max(0, Math.min(pfsMax, pfs)) / pfsMax) * plotH;
-
-  const grid = [0, 25, 50, 75, 100]
-    .map((tick) => {
-      const x = xFor(tick);
-      return `<line x1="${x}" y1="${pad}" x2="${x}" y2="${height - pad}" class="grid-line"></line><text x="${x}" y="${height - 22}" text-anchor="middle">${tick}%</text>`;
-    })
-    .join("");
-  const yTicks = [0, 0.25, 0.5, 0.75, 1]
-    .map((fraction) => {
-      const value = pfsMax * fraction;
-      const y = yFor(value);
-      return `<line x1="${pad}" y1="${y}" x2="${width - pad}" y2="${y}" class="grid-line"></line><text x="${pad - 12}" y="${y + 4}" text-anchor="end">${value.toFixed(0)}</text>`;
-    })
-    .join("");
-  const circles = points
-    .map((item) => {
-      const n = numberFromN(item.n);
-      const radius = Math.max(5, Math.min(18, Math.sqrt(Math.max(n, 1)) / 2.4));
-      return `
-        <circle cx="${xFor(item.orr)}" cy="${yFor(item.pfs)}" r="${radius}" fill="${sourceColor(item)}" opacity="0.78" stroke="#ffffff" stroke-width="1.5">
-          <title>${escapeSvg(`${item.regimen} | ${item.subtype} | ORR ${item.orrText} | ${item.pfsLabel || "PFS"} ${item.pfsText} | ${sourceBucket(item)}`)}</title>
-        </circle>
-      `;
-    })
-    .join("");
-
-  els.evidenceScatter.setAttribute("viewBox", `0 0 ${width} ${height}`);
-  els.evidenceScatter.innerHTML = `
-    <rect x="0" y="0" width="${width}" height="${height}" rx="0" class="plot-bg"></rect>
-    ${grid}
-    ${yTicks}
-    <line x1="${pad}" y1="${height - pad}" x2="${width - pad}" y2="${height - pad}" class="axis-line"></line>
-    <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${height - pad}" class="axis-line"></line>
-    ${circles}
-    <text x="${width / 2}" y="${height - 2}" text-anchor="middle" class="axis-label">ORR</text>
-    <text x="18" y="${height / 2}" transform="rotate(-90 18 ${height / 2})" text-anchor="middle" class="axis-label">Median PFS, months</text>
-  `;
-
-  const sources = unique(records.map(sourceBucket));
-  els.scatterLegend.innerHTML = sources
-    .map((source) => `<span><i style="background:${SOURCE_COLORS[source] || "#475569"}"></i>${escapeHtml(source)}</span>`)
-    .join("");
-}
-
-function metricRange(records, metric, label) {
-  const values = records
-    .filter((item) => metric === "orr" || isMonthMetric(item, metric))
-    .map((item) => item[metric])
-    .filter((value) => typeof value === "number");
-  if (!values.length) return `${label} NR`;
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const text = min === max ? min.toFixed(1) : `${min.toFixed(1)}-${max.toFixed(1)}`;
-  return `${label} ${text}${metric === "orr" ? "%" : " mo"}`;
-}
-
-function groupedByBridge(records) {
-  const groups = new Map();
-  records.forEach((item) => {
-    if (!groups.has(item.bridgeKey)) groups.set(item.bridgeKey, []);
-    groups.get(item.bridgeKey).push(item);
-  });
-  return [...groups.entries()].map(([key, items]) => ({ key, items }));
-}
-
-function renderBridgePanel(records) {
-  const bridges = groupedByBridge(records)
-    .filter((group) => group.items.some(isRealWorld) && group.items.some((item) => !isRealWorld(item)))
-    .sort((a, b) => b.items.length - a.items.length || a.key.localeCompare(b.key));
-
-  if (!bridges.length) {
-    els.bridgePanel.innerHTML = `<div class="empty-state compact">No RWE-trial bridge is visible with these filters.</div>`;
-    return;
-  }
-
-  els.bridgePanel.innerHTML = bridges
-    .map((group) => {
-      const first = group.items[0];
-      const rwe = group.items.filter(isRealWorld);
-      const trials = group.items.filter((item) => !isRealWorld(item));
-      return `
-        <div class="bridge-card">
-          <strong>${escapeHtml(first.subtype)}</strong>
-          <span>${escapeHtml(first.regimen)} family | ${escapeHtml(first.line)}</span>
-          <div class="bridge-metrics">
-            <span>RWE ${rwe.length}: ${metricRange(rwe, "pfs", "PFS")}; ${metricRange(rwe, "orr", "ORR")}</span>
-            <span>Trial ${trials.length}: ${metricRange(trials, "pfs", "PFS")}; ${metricRange(trials, "orr", "ORR")}</span>
-          </div>
-        </div>
-      `;
-    })
-    .join("");
-}
-
-function signalItems(records, predicate) {
-  return records.filter(predicate).slice(0, 4);
-}
-
-function renderSignalPanel(records) {
-  const bridgeGroups = groupedByBridge(records);
-  const rweOnly = bridgeGroups.filter((group) => group.items.some(isRealWorld) && !group.items.some((item) => !isRealWorld(item)));
-  const signals = [
-    {
-      title: "Post-IO or salvage",
-      count: records.filter((item) => /post[- ]?io|after.*pd|after.*ici|rechallenge|lurbinectedin|tarlatamab|salvage/i.test(textBlob(item))).length,
-      items: signalItems(records, (item) => /post[- ]?io|after.*pd|after.*ici|rechallenge|lurbinectedin|tarlatamab|salvage/i.test(textBlob(item)))
-    },
-    {
-      title: "CNS-specific evidence",
-      count: records.filter((item) => /brain|intracranial|cns/i.test(textBlob(item))).length,
-      items: signalItems(records, (item) => /brain|intracranial|cns/i.test(textBlob(item)))
-    },
-    {
-      title: "Rare thoracic disease",
-      count: records.filter((item) => !/NSCLC|SCLC/i.test(item.disease)).length,
-      items: signalItems(records, (item) => !/NSCLC|SCLC/i.test(item.disease))
-    },
-    {
-      title: "RWE-only groups",
-      count: rweOnly.length,
-      items: rweOnly.slice(0, 4).map((group) => group.items[0])
-    }
-  ];
-
-  els.signalPanel.innerHTML = signals
-    .map((signal) => {
-      return `
-        <article class="signal-card">
-          <span>${signal.count}</span>
-          <strong>${escapeHtml(signal.title)}</strong>
-          <div>
-            ${signal.items
-              .map((item) => {
-                const ref = referenceFor(item);
-                return `<a href="${escapeHtml(ref.url)}" target="_blank" rel="noreferrer">${escapeHtml(item.regimen)} <small>${escapeHtml(item.subtype)}</small></a>`;
-              })
-              .join("")}
-          </div>
-        </article>
-      `;
-    })
-    .join("");
-}
-
-function renderLab(records) {
-  renderScatter(records);
-  renderBridgePanel(records);
-  renderSignalPanel(records);
 }
 
 function groupKey(item) {
@@ -856,54 +726,8 @@ function renderSequence(records) {
     .join("");
 }
 
-function matrixColumn(item) {
-  const setting = item.setting.replace("Metastatic/recurrent", "Metastatic").replace("Relapsed/refractory", "Relapsed");
-  return `${setting} / ${item.line}`;
-}
-
-function renderMatrix(records) {
-  const columns = chipSort(unique(records.map(matrixColumn)), "line");
-  const rowKeys = chipSort(unique(records.map((item) => `${item.disease}||${item.subtype}`)), "disease");
-
-  if (!columns.length || !rowKeys.length) {
-    els.matrixBoard.innerHTML = `<div class="empty-state">No matrix cells match these filters.</div>`;
-    return;
-  }
-
-  const header = document.createElement("div");
-  header.className = "matrix-row header";
-  header.style.setProperty("--cols", columns.length);
-  header.innerHTML = `<div class="matrix-name">Subgroup</div>${columns.map((column) => `<div>${escapeHtml(column)}</div>`).join("")}`;
-  els.matrixBoard.replaceChildren(header);
-
-  rowKeys.forEach((key) => {
-    const [disease, subtype] = key.split("||");
-    const row = document.createElement("div");
-    row.className = "matrix-row";
-    row.style.setProperty("--cols", columns.length);
-    const cells = columns
-      .map((column) => {
-        const cellRecords = records.filter((item) => item.disease === disease && item.subtype === subtype && matrixColumn(item) === column);
-        if (!cellRecords.length) return `<div class="matrix-cell empty">-</div>`;
-        const rwe = cellRecords.filter(isRealWorld).length;
-        const trials = cellRecords.length - rwe;
-        const regimens = unique(cellRecords.map((item) => item.regimen)).slice(0, 3);
-        return `
-          <div class="matrix-cell has-data">
-            <strong>${cellRecords.length}</strong>
-            <span>${trials} trial / ${rwe} RWE</span>
-            <small>${escapeHtml(regimens.join("; "))}</small>
-          </div>
-        `;
-      })
-      .join("");
-    row.innerHTML = `<div class="matrix-name"><strong>${escapeHtml(disease)}</strong><span>${escapeHtml(subtype)}</span></div>${cells}`;
-    els.matrixBoard.appendChild(row);
-  });
-}
-
 function renderReferences(records) {
-  const refKeys = chipSort(unique(records.map((item) => item.ref).filter((key) => ALL_REFERENCES[key])));
+  const refKeys = chipSort(unique(records.flatMap(referenceKeysFor)));
   if (!refKeys.length) {
     els.referenceList.innerHTML = `<div class="empty-state compact">No references are visible.</div>`;
     return;
@@ -911,7 +735,7 @@ function renderReferences(records) {
   els.referenceList.innerHTML = refKeys
     .map((key) => {
       const ref = ALL_REFERENCES[key];
-      const linked = records.filter((item) => item.ref === key).length;
+      const linked = records.filter((item) => referenceKeysFor(item).includes(key)).length;
       return `
         <article class="reference-card">
           <strong><a href="${escapeHtml(ref.url)}" target="_blank" rel="noreferrer">${escapeHtml(ref.label)}</a></strong>
@@ -926,7 +750,7 @@ function renderReferences(records) {
 function updateStats(records) {
   const rweCount = records.filter(isRealWorld).length;
   const subtypes = unique(records.map((item) => `${item.disease}:${item.subtype}`)).length;
-  const refs = unique(records.map((item) => item.ref).filter(Boolean)).length;
+  const refs = unique(records.flatMap(referenceKeysFor)).length;
   const pfsValues = records.filter((item) => isMonthMetric(item, "pfs")).map((item) => item.pfs);
   const bestPfs = pfsValues.length ? `${Math.max(...pfsValues).toFixed(1)} mo` : "-";
 
@@ -1029,7 +853,7 @@ function renderCompareTable(selected) {
                 ${compareMetricCell(item, "pfs", item.pfsLabel || "PFS")}
                 ${compareMetricCell(item, "os", item.osLabel || "OS")}
                 ${compareMetricCell(item, "dor", item.dorLabel || "DOR")}
-                <td><a href="${escapeHtml(ref.url)}" target="_blank" rel="noreferrer">PMID ${escapeHtml(ref.pmid || "")}</a></td>
+                <td><div class="pubmed-links table-links">${pubmedLinksFor(item)}</div></td>
                 <td><button class="remove-compare" type="button" data-id="${escapeHtml(item.id)}">Remove</button></td>
               </tr>
             `;
@@ -1048,7 +872,6 @@ function compareClipboardText() {
   const selected = RECORDS.filter((item) => state.compare.has(item.id));
   return selected
     .map((item) => {
-      const ref = referenceFor(item);
       return [
         item.regimen,
         item.disease,
@@ -1057,21 +880,24 @@ function compareClipboardText() {
         sourceBucket(item),
         `N=${item.n}`,
         compareText(item),
-        `PMID ${ref.pmid}`
+        `PMID ${pubmedTextFor(item)}`
       ].join("\t");
     })
     .join("\n");
 }
 
 function setView(view) {
-  state.view = view;
-  els.cardsView.classList.toggle("hidden", view !== "cards");
-  els.labView.classList.toggle("hidden", view !== "lab");
-  els.sequenceView.classList.toggle("hidden", view !== "sequence");
-  els.matrixView.classList.toggle("hidden", view !== "matrix");
-  els.tableView.classList.toggle("hidden", view !== "table");
+  const panels = {
+    cards: els.cardsView,
+    sequence: els.sequenceView,
+    table: els.tableView
+  };
+  state.view = panels[view] ? view : "cards";
+  Object.entries(panels).forEach(([key, panel]) => {
+    panel.classList.toggle("hidden", key !== state.view);
+  });
   Object.entries(viewButtons).forEach(([key, button]) => {
-    button.classList.toggle("active", key === view);
+    if (button) button.classList.toggle("active", key === state.view);
   });
 }
 
@@ -1081,9 +907,7 @@ function render() {
   updateStats(records);
   renderCards(records);
   renderTable(records);
-  renderLab(records);
   renderSequence(records);
-  renderMatrix(records);
   renderReferences(records);
   renderCompareTray();
   setView(state.view);
@@ -1149,6 +973,7 @@ if (els.copyCompare) {
 }
 
 Object.entries(viewButtons).forEach(([view, button]) => {
+  if (!button) return;
   button.addEventListener("click", () => {
     setView(view);
   });

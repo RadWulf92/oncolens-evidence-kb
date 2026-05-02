@@ -95,9 +95,7 @@
 
         <nav class="view-tabs" aria-label="Evidence tools">
           <button id="cardsViewButton" class="view-button active" type="button">Cards</button>
-          <button id="labViewButton" class="view-button" type="button">Evidence lab</button>
           <button id="sequenceViewButton" class="view-button" type="button">Sequence lens</button>
-          <button id="matrixViewButton" class="view-button" type="button">Coverage matrix</button>
           <button id="tableViewButton" class="view-button" type="button">Table</button>
         </nav>
 
@@ -131,38 +129,11 @@
           </div>
           <div>
             <strong>Evidence read</strong>
-            <span>Use the lab for RWE-vs-trial bridges, the sequence lens for treatment pathways, and the matrix to find where evidence is thin.</span>
+            <span>Use cards for fast lookup, the sequence lens for treatment pathways, and the table for audit-ready extraction.</span>
           </div>
         </section>
 
         <section id="cardsView" class="cards-grid" aria-live="polite"></section>
-
-        <section id="labView" class="lab-view hidden" aria-live="polite">
-          <div class="lab-layout">
-            <article class="lab-panel chart-panel">
-              <div class="section-heading">
-                <div>
-                  <h3>ORR vs PFS Study Space</h3>
-                  <p>Point size tracks sample size when available; colour tracks evidence type.</p>
-                </div>
-              </div>
-              <div id="scatterLegend" class="legend-row"></div>
-              <svg id="evidenceScatter" class="scatter" role="img" aria-label="Scatter plot of ORR versus PFS"></svg>
-            </article>
-
-            <article class="lab-panel">
-              <div class="section-heading">
-                <div>
-                  <h3>RWE-Trial Bridges</h3>
-                  <p>Settings where a real-world cohort can be read alongside a prospective benchmark.</p>
-                </div>
-              </div>
-              <div id="bridgePanel" class="bridge-list"></div>
-            </article>
-          </div>
-
-          <div id="signalPanel" class="signal-grid"></div>
-        </section>
 
         <section id="sequenceView" class="sequence-view hidden" aria-live="polite">
           <div class="section-heading">
@@ -172,16 +143,6 @@
             </div>
           </div>
           <div id="sequenceBoard" class="sequence-board"></div>
-        </section>
-
-        <section id="matrixView" class="matrix-view hidden" aria-live="polite">
-          <div class="section-heading">
-            <div>
-              <h3>Coverage Matrix</h3>
-              <p>Each cell shows how much trial and real-world evidence is visible for a subgroup-line pair.</p>
-            </div>
-          </div>
-          <div id="matrixBoard" class="matrix-board"></div>
         </section>
 
         <section id="tableView" class="table-wrap hidden" aria-live="polite">
@@ -234,6 +195,7 @@
     <script src="../data-solid.js"></script>
     <script src="../pubmed-overrides.js"></script>
     <script src="thoracic-rwe.js"></script>
+    <script src="trial-curation.js"></script>
     <script src="app.js"></script>
   </body>
 </html>
