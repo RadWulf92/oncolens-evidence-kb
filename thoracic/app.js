@@ -248,7 +248,7 @@ function deDuplicate(records) {
 
 const TRIAL_RECORDS = PARENT_EVIDENCE.filter(isThoracicTrial).map((item, index) => normalizeRecord(item, "trial", index));
 const REAL_WORLD_RECORDS = RWE_EVIDENCE.map((item, index) => normalizeRecord(item, "rwe", index));
-const RECORDS = deDuplicate([...TRIAL_RECORDS, ...REAL_WORLD_RECORDS]);
+const RECORDS = deDuplicate([...REAL_WORLD_RECORDS, ...TRIAL_RECORDS]);
 
 window.THORACIC_ATLAS_RECORDS = RECORDS;
 window.THORACIC_ATLAS_REFERENCES = ALL_REFERENCES;
@@ -500,27 +500,46 @@ function metricScale(item, metric) {
 }
 
 function metricScaleHint(item, metric) {
-  if (!item || isPercentMetric(item, metric)) return "100% scale";
-  return `${metricScale(item, metric)} mo scale`;
+  if (!item || isPercentMetric(item, metric)) return "0-100%";
+  return `0-${metricScale(item, metric)} mo`;
+}
+
+function splitOrrText(text) {
+  const raw = String(text || "NR").trim();
+  const match = raw.match(/^([<>~]?\d+(?:\.\d+)?%)(?:\s+(.+))?$/i);
+  if (!match) return { value: raw, qualifier: "" };
+  return { value: match[1], qualifier: match[2] || "" };
 }
 
 function renderOrr(item) {
   const text = item.orrText || "NR";
+  const endpointLabel = item.orrLabel || "ORR";
   if (isEffectEstimate(text)) {
     return `
       <div class="effect-tile">
-        <span>${escapeHtml(cleanedEffectText(text, "ORR"))}</span>
-        <small>ORR effect</small>
+        <span>${escapeHtml(cleanedEffectText(text, endpointLabel))}</span>
+        <small>${escapeHtml(endpointLabel)} effect</small>
       </div>
     `;
   }
 
   const value = typeof item.orr === "number" ? Math.max(0, Math.min(100, item.orr)) : null;
+  if (value === null && !/^N[ER]$/i.test(text.trim())) {
+    return `
+      <div class="effect-tile outcome-tile">
+        <span>${escapeHtml(text)}</span>
+        <small>${escapeHtml(endpointLabel)} endpoint</small>
+      </div>
+    `;
+  }
+
+  const orrParts = splitOrrText(text);
   const style = value === null ? "" : `style="--angle:${value * 3.6}deg;--accent:${sourceColor(item)}"`;
   return `
-    <div class="orr-ring${value === null ? " no-value" : ""}" ${style}>
-      <span>${escapeHtml(text)}</span>
-      <small>ORR</small>
+    <div class="orr-ring${value === null ? " no-value" : ""}${orrParts.qualifier ? " has-note" : ""}" ${style}>
+      <span>${escapeHtml(orrParts.value)}</span>
+      ${orrParts.qualifier ? `<em title="${escapeHtml(text)}">${escapeHtml(orrParts.qualifier)}</em>` : ""}
+      <small>${escapeHtml(endpointLabel)}</small>
     </div>
   `;
 }
@@ -969,7 +988,7 @@ function compareMetricCell(item, metric, label) {
   return `
     <td>
       <strong>${escapeHtml(text || "NR")}</strong>
-      ${isScaled ? `<div class="compare-bar"><i style="width:${Math.max(4, Math.min(100, width))}%"></i></div>` : `<span class="compare-effect">${escapeHtml(isEffectEstimate(text) ? cleanedEffectText(text, label) : "not scaled")}</span>`}
+      ${isScaled ? `<div class="compare-bar"><i style="width:${Math.max(4, Math.min(100, width))}%"></i></div>` : `<span class="compare-effect">${escapeHtml(isEffectEstimate(text) ? cleanedEffectText(text, label) : "NR")}</span>`}
     </td>
   `;
 }
